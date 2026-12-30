@@ -1,0 +1,46 @@
+design-brief-th.md
+file-list.txt
+preview-rooms-stairs.png | 1008 x 1168 px
+render-expansion.py
+rooms/courtyard-2b.png | 384 x 224 px
+rooms/courtyard-4b.png | 768 x 224 px
+rooms/courtyard-6b.png | 1152 x 224 px
+rooms/guest-room-2b.png | 384 x 224 px
+rooms/guest-room-4b.png | 768 x 224 px
+rooms/guest-room-6b.png | 1152 x 224 px
+rooms/kitchen-2b.png | 384 x 224 px
+rooms/kitchen-4b.png | 768 x 224 px
+rooms/kitchen-6b.png | 1152 x 224 px
+rooms/laundry-2b.png | 384 x 224 px
+rooms/laundry-4b.png | 768 x 224 px
+rooms/laundry-6b.png | 1152 x 224 px
+rooms/massage-2b.png | 384 x 224 px
+rooms/massage-4b.png | 768 x 224 px
+rooms/massage-6b.png | 1152 x 224 px
+rooms/onsen-2b.png | 384 x 224 px
+rooms/onsen-4b.png | 768 x 224 px
+rooms/onsen-6b.png | 1152 x 224 px
+rooms/reception-2b.png | 384 x 224 px
+rooms/reception-4b.png | 768 x 224 px
+rooms/reception-6b.png | 1152 x 224 px
+rooms/restaurant-2b.png | 384 x 224 px
+rooms/restaurant-4b.png | 768 x 224 px
+rooms/restaurant-6b.png | 1152 x 224 px
+rooms/souvenir-shop-2b.png | 384 x 224 px
+rooms/souvenir-shop-4b.png | 768 x 224 px
+rooms/souvenir-shop-6b.png | 1152 x 224 px
+rooms/tea-room-2b.png | 384 x 224 px
+rooms/tea-room-4b.png | 768 x 224 px
+rooms/tea-room-6b.png | 1152 x 224 px
+rooms/workshop-2b.png | 384 x 224 px
+rooms/workshop-4b.png | 768 x 224 px
+rooms/workshop-6b.png | 1152 x 224 px
+rooms/yukata-rental-2b.png | 384 x 224 px
+rooms/yukata-rental-4b.png | 768 x 224 px
+rooms/yukata-rental-6b.png | 1152 x 224 px
+source/generated-image.png | 1774 x 887 px
+source/generated-image2.png | 1774 x 887 px
+source/generated-image3.png | 1774 x 887 px
+source/generated-image4.png | 1774 x 887 px
+source/staircase.png | 1161 x 1354 px
+stairs/straight.png | 192 x 224 px

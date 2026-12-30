@@ -1,0 +1,564 @@
+{
+  "schemaVersion": 1,
+  "notes": "เมนูจัดการพนักงาน อาหาร ลูกค้า (ขั้นที่ 4) เก็บเฉพาะโครงหน้าจอ เกณฑ์แสดงผล และค่าตั้งต้นของผู้เล่น ตัวเลขเศรษฐกิจอยู่ใน economy.json; below = ค่าน้อยกว่านี้ใช้แถบนี้ แถบสุดท้ายใช้ 101 หรือ null; tone = good|ok|warn|bad",
+  "common": {
+    "refreshRealSeconds": 0.5,
+    "toastRealSeconds": 3,
+    "badgeMax": 9,
+    "pauseWhileConfirmOpen": true,
+    "keepScrollOnRefresh": true,
+    "confirmWhenCashAfterBelowFixedCostDays": 1,
+    "holdToRepeat": { "delayMs": 400, "everyMs": 120 }
+  },
+  "menus": [
+    {
+      "id": "staff",
+      "nameTh": "บริหารพนักงาน",
+      "icon": "staff",
+      "summaryTh": "พนักงาน {staffCount} ตัว · ค่าจ้างรวม ¥{wagesPerDay} ต่อวัน",
+      "defaultTab": "team",
+      "tabs": [
+        {
+          "id": "team",
+          "labelTh": "ทีม {staffCount} ตัว",
+          "columns": [ "portrait", "name", "role", "room", "fatigue", "mood", "wage" ],
+          "sorts": [ "needsAttention", "fatigue", "role", "wage" ],
+          "filters": [ "all", "unassigned", "tired", "onLeave" ],
+          "emptyTh": "ยังไม่มีพนักงาน ดูผู้สมัครเพื่อจ้างตัวแรก"
+        },
+        {
+          "id": "applicants",
+          "labelTh": "ผู้สมัคร {candidateCount} ตัว",
+          "columns": [ "portrait", "name", "primarySkill", "trait", "matchRoom", "wage", "hireFee" ],
+          "sorts": [ "shortageMatch", "wage" ],
+          "filters": [ "all" ],
+          "emptyTh": "วันนี้ไม่มีผู้สมัครแล้ว รายชื่อใหม่มาตอน {candidateRefreshHour}"
+        }
+      ]
+    },
+    {
+      "id": "food",
+      "nameTh": "บริหารอาหาร",
+      "icon": "food",
+      "summaryTh": "เปิดขาย {activeMenuCount}/{maxActiveMenu} เมนู · คลัง {storageUsed}/{storageCapacity} หน่วย",
+      "defaultTab": "menu",
+      "tabs": [
+        {
+          "id": "menu",
+          "labelTh": "เมนู {activeMenuCount} รายการ",
+          "columns": [ "name", "meals", "stockPortions", "quality", "price", "margin", "active" ],
+          "sorts": [ "meal", "margin", "soldYesterday" ],
+          "filters": [ "active", "all", "breakfast", "lunch", "dinner", "tea" ],
+          "emptyTh": "ยังไม่เปิดขายเมนูใด แขกจะไม่ได้กินอาหาร"
+        },
+        {
+          "id": "stock",
+          "labelTh": "วัตถุดิบ",
+          "columns": [ "name", "units", "daysCover", "freshness", "expiresInDays", "incoming", "autoOrder" ],
+          "sorts": [ "daysCover", "expiresInDays", "name" ],
+          "filters": [ "all", "low", "expiring" ],
+          "emptyTh": "คลังว่าง"
+        },
+        {
+          "id": "queue",
+          "labelTh": "คิวครัว",
+          "columns": [ "dish", "guest", "room", "state", "waitMinutes", "etaMinutes" ],
+          "sorts": [ "queueOrder" ],
+          "filters": [ "all", "kitchen", "tea-room" ],
+          "emptyTh": "ไม่มีจานค้างในคิว"
+        }
+      ]
+    },
+    {
+      "id": "guests",
+      "nameTh": "บริหารลูกค้า",
+      "icon": "guests",
+      "summaryTh": "ผู้เข้าพัก {overnightCount} ตัว · ไปกลับ {dayCount} ตัว · ความพึงพอใจ {satisfactionNow}%",
+      "defaultTab": "staying",
+      "tabs": [
+        {
+          "id": "staying",
+          "labelTh": "ผู้เข้าพัก",
+          "columns": [ "portrait", "animal", "segment", "need", "patience", "roomNumber", "bill" ],
+          "sorts": [ "patience", "arrival", "roomNumber" ],
+          "filters": [ "all", "overnight", "day-visitor", "irritated" ],
+          "emptyTh": "ยังไม่มีแขก แขกไปกลับเริ่มมา {dayArrivalStart}"
+        },
+        {
+          "id": "reviews",
+          "labelTh": "รีวิว",
+          "columns": [ "stars", "animal", "segment", "text", "day", "reputationDelta" ],
+          "sorts": [ "newest", "lowest" ],
+          "filters": [ "all", "5", "4", "3", "2", "1" ],
+          "emptyTh": "ยังไม่มีรีวิว แขกรีวิวหลังจ่ายเงิน"
+        },
+        {
+          "id": "prices",
+          "labelTh": "ราคาห้อง",
+          "columns": [ "category", "basePrice", "multiplier", "priceNow", "demandForecast", "valueScore" ],
+          "sorts": [],
+          "filters": [],
+          "emptyTh": ""
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "id": "animal",
+      "nameTh": "รายละเอียดสัตว์",
+      "openFrom": [ "staff.team", "staff.applicants" ],
+      "fields": [ "role", "room", "mood", "fatigue", "skills", "xp", "workDaysInRow", "wage", "trait" ]
+    },
+    {
+      "id": "dish",
+      "nameTh": "รายละเอียดเมนู",
+      "openFrom": [ "food.menu" ],
+      "fields": [ "ingredients", "cost", "price", "margin", "qualityParts", "soldLast3Days", "likedBy" ]
+    },
+    {
+      "id": "guest",
+      "nameTh": "รายละเอียดลูกค้า",
+      "openFrom": [ "guests.staying" ],
+      "fields": [ "segment", "plan", "likes", "patience", "irritationReasons", "bill", "satisfactionParts", "leaveTime" ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "assign",
+      "labelTh": "มอบหมาย",
+      "tab": "staff.team",
+      "kind": "primary",
+      "confirm": "none",
+      "cost": null,
+      "blockedWhen": [],
+      "effectTh": "ย้ายไปห้องที่เลือก ทำงานที่ค้างให้จบก่อน",
+      "flow": "assign"
+    },
+    {
+      "id": "rest",
+      "labelTh": "ให้พัก",
+      "tab": "staff.team",
+      "kind": "secondary",
+      "confirm": "whenRoomBelowMin",
+      "cost": null,
+      "blockedWhen": [ "alreadyResting", "onLeave", "fatigueBelowResume" ],
+      "effectTh": "พักจนความเหนื่อยลดถึง fatigue.resumeAt แล้วกลับห้องเดิม"
+    },
+    {
+      "id": "give-leave",
+      "labelTh": "ให้ลาพรุ่งนี้",
+      "tab": "staff.team",
+      "kind": "secondary",
+      "confirm": "whenRoomBelowMin",
+      "cost": null,
+      "blockedWhen": [ "onLeave", "leaveBooked" ],
+      "effectTh": "หยุดเต็มวันถัดไป จ่ายค่าจ้างตาม leave.paidShareOfWage"
+    },
+    {
+      "id": "approve-leave",
+      "labelTh": "อนุญาตลา",
+      "tab": "staff.team",
+      "kind": "primary",
+      "confirm": "none",
+      "cost": null,
+      "blockedWhen": [],
+      "effectTh": "อารมณ์เปลี่ยนตาม mood.leaveApproved"
+    },
+    {
+      "id": "refuse-leave",
+      "labelTh": "ไม่อนุญาต",
+      "tab": "staff.team",
+      "kind": "secondary",
+      "confirm": "none",
+      "cost": null,
+      "blockedWhen": [],
+      "effectTh": "อารมณ์เปลี่ยนตาม mood.leaveRefused และขอใหม่วันถัดไป"
+    },
+    {
+      "id": "temp-helper",
+      "labelTh": "เรียกคนช่วยรายวัน",
+      "tab": "staff.team",
+      "kind": "secondary",
+      "confirm": "whenCashLow",
+      "cost": "staff.tempHelper.wagePerDay",
+      "blockedWhen": [ "roomStaffFull" ],
+      "effectTh": "ประจำห้องที่ขาดคนถึงปิดบัญชี"
+    },
+    {
+      "id": "auto-assign",
+      "labelTh": "จัดให้อัตโนมัติ",
+      "tab": "staff.team",
+      "kind": "secondary",
+      "confirm": "always",
+      "cost": null,
+      "blockedWhen": [ "nothingToAssign" ],
+      "effectTh": "แสดงรายการย้ายก่อนยืนยัน"
+    },
+    {
+      "id": "dismiss",
+      "labelTh": "ให้ออก",
+      "tab": "staff.team",
+      "kind": "danger",
+      "confirm": "always",
+      "cost": null,
+      "blockedWhen": [],
+      "effectTh": "จ่ายค่าจ้างของวันนี้แล้วออกทันที"
+    },
+    {
+      "id": "hire",
+      "labelTh": "จ้าง",
+      "tab": "staff.applicants",
+      "kind": "primary",
+      "confirm": "whenCashLow",
+      "cost": "hireFee",
+      "blockedWhen": [ "negativeCash", "notEnoughCash", "maxStaff" ],
+      "effectTh": "เริ่มงานทันทีและเปิดหน้าเลือกห้อง"
+    },
+    {
+      "id": "toggle-dish",
+      "labelTh": "เปิดขาย / หยุดขาย",
+      "tab": "food.menu",
+      "kind": "toggle",
+      "confirm": "whenLastDishOfMeal",
+      "cost": null,
+      "blockedWhen": [ "maxActiveMenu", "dishLocked", "outOfSeason", "noMadeAtRoom" ],
+      "effectTh": "มีผลกับจานที่ยังไม่สั่ง"
+    },
+    {
+      "id": "dish-price",
+      "labelTh": "ตั้งราคา",
+      "tab": "food.menu",
+      "kind": "primary",
+      "confirm": "none",
+      "cost": null,
+      "blockedWhen": [],
+      "effectTh": "ราคาเฉพาะเมนู ใช้แทนตัวคูณหมวดอาหาร",
+      "flow": "price"
+    },
+    {
+      "id": "auto-order",
+      "labelTh": "สั่งอัตโนมัติ",
+      "tab": "food.stock",
+      "kind": "toggle",
+      "confirm": "none",
+      "cost": null,
+      "blockedWhen": [],
+      "effectTh": "เปิดหรือปิดรายวัตถุดิบ"
+    },
+    {
+      "id": "order",
+      "labelTh": "สั่งเพิ่ม",
+      "tab": "food.stock",
+      "kind": "primary",
+      "confirm": "whenCashLow",
+      "cost": "orderCost",
+      "blockedWhen": [ "notEnoughCash", "storageFull" ],
+      "effectTh": "หักเงินทันที ของถึงตาม food.orderArrivesHour"
+    },
+    {
+      "id": "emergency-order",
+      "labelTh": "สั่งด่วน",
+      "tab": "food.stock",
+      "kind": "secondary",
+      "confirm": "always",
+      "cost": "emergencyOrderCost",
+      "blockedWhen": [ "negativeCash", "notEnoughCash", "storageFull" ],
+      "effectTh": "ได้ของทันทีในราคาคูณ food.emergencyPriceMultiplier"
+    },
+    {
+      "id": "prioritize",
+      "labelTh": "ทำก่อน",
+      "tab": "food.queue",
+      "kind": "secondary",
+      "confirm": "none",
+      "cost": null,
+      "blockedWhen": [ "alreadyCooking", "firstInQueue", "cooldown" ],
+      "effectTh": "ย้ายจานไปต้นคิวที่รอ"
+    },
+    {
+      "id": "view-guest",
+      "labelTh": "ดูข้อมูล",
+      "tab": "guests.staying",
+      "kind": "primary",
+      "confirm": "none",
+      "cost": null,
+      "blockedWhen": [],
+      "effectTh": "เปิดรายละเอียดลูกค้า",
+      "flow": "guest"
+    },
+    {
+      "id": "locate",
+      "labelTh": "ไปที่ตัว",
+      "tab": "guests.staying",
+      "kind": "secondary",
+      "confirm": "none",
+      "cost": null,
+      "blockedWhen": [],
+      "effectTh": "เลื่อนกล้องไปยังแขกและคงแผงไว้"
+    },
+    {
+      "id": "open-cause",
+      "labelTh": "ดูห้องต้นเหตุ",
+      "tab": "guests.reviews",
+      "kind": "secondary",
+      "confirm": "none",
+      "cost": null,
+      "blockedWhen": [ "roomRemoved" ],
+      "effectTh": "เปิดรายละเอียดห้องที่ได้คะแนนต่ำสุดในรีวิว"
+    },
+    {
+      "id": "set-price",
+      "labelTh": "แก้ราคา",
+      "tab": "guests.prices",
+      "kind": "primary",
+      "confirm": "none",
+      "cost": null,
+      "blockedWhen": [],
+      "effectTh": "มีผลกับแขกที่มาถึงหลังยืนยัน แขกที่พักอยู่ใช้ราคาเดิม",
+      "flow": "price"
+    }
+  ],
+  "blockedReasonsTh": {
+    "alreadyResting": "กำลังพักอยู่",
+    "onLeave": "อยู่ระหว่างลาพัก",
+    "fatigueBelowResume": "ยังไม่เหนื่อย",
+    "leaveBooked": "จองวันลาไว้แล้ว",
+    "roomStaffFull": "ห้องนี้มีคนครบแล้ว",
+    "nothingToAssign": "ทุกห้องมีคนเหมาะสมแล้ว",
+    "negativeCash": "เงินติดลบ ใช้ได้เมื่อเงินกลับเป็นบวก",
+    "notEnoughCash": "เงินไม่พอ ขาดอีก ¥{missing}",
+    "maxStaff": "พนักงานครบ {maxStaff} ตัวแล้ว",
+    "maxActiveMenu": "เปิดขายครบ {maxActiveMenu} เมนูแล้ว",
+    "dishLocked": "ต้องมีชื่อเสียง {unlockReputation}",
+    "outOfSeason": "ขายได้เฉพาะฤดู{season}",
+    "noMadeAtRoom": "ต้องมี{room}ก่อน",
+    "storageFull": "คลังเหลือที่ {free} หน่วย",
+    "alreadyCooking": "กำลังปรุงอยู่",
+    "firstInQueue": "อยู่ต้นคิวแล้ว",
+    "cooldown": "ใช้ได้อีกครั้งใน {minutes} นาทีเกม",
+    "roomRemoved": "ห้องนี้ถูกรื้อแล้ว"
+  },
+  "staff": {
+    "bands": {
+      "fatigue": [
+        { "below": 50, "id": "fresh", "labelTh": "สดชื่น", "tone": "good" },
+        { "below": 70, "id": "tiring", "labelTh": "เริ่มเหนื่อย", "tone": "ok" },
+        { "below": 90, "id": "tired", "labelTh": "เหนื่อย ควรพัก", "tone": "warn", "icon": "tired" },
+        { "below": 101, "id": "exhausted", "labelTh": "หมดแรง", "tone": "bad", "icon": "tired" }
+      ],
+      "mood": [
+        { "below": 15, "id": "burnout", "labelTh": "หมดใจ", "tone": "bad", "icon": "angry" },
+        { "below": 30, "id": "low", "labelTh": "อารมณ์ไม่ดี", "tone": "warn", "icon": "angry" },
+        { "below": 80, "id": "fine", "labelTh": "อารมณ์ดี", "tone": "ok", "icon": "neutral" },
+        { "below": 101, "id": "great", "labelTh": "อารมณ์ดีมาก", "tone": "good", "icon": "happy" }
+      ]
+    },
+    "statusesTh": {
+      "working": "ทำงาน",
+      "idle": "รองาน",
+      "resting": "พัก",
+      "sleeping": "นอน",
+      "onLeave": "ลาพัก",
+      "moodBreak": "หยุดพักใจ",
+      "unassigned": "ยังไม่มีหน้าที่"
+    },
+    "statusPriority": [ "moodBreak", "onLeave", "unassigned", "resting", "sleeping", "working", "idle" ],
+    "autoAssign": {
+      "roomPriority": [ "reception", "laundry", "kitchen", "restaurant", "onsen", "workshop", "souvenir-shop", "tea-room", "yukata-rental", "massage", "courtyard" ],
+      "moveAssignedStaff": false,
+      "minSkillLevel": 1
+    },
+    "leave": { "answerDeadlineHour": 22, "defaultAtDeadline": "approve", "offerTempHelperWhenBelowMin": true }
+  },
+  "food": {
+    "bands": {
+      "quality": [
+        { "below": 55, "id": "poor", "labelTh": "ต้องปรับปรุง", "tone": "bad" },
+        { "below": 70, "id": "fair", "labelTh": "พอใช้", "tone": "warn" },
+        { "below": 80, "id": "good", "labelTh": "ดี", "tone": "ok" },
+        { "below": 101, "id": "great", "labelTh": "ดีมาก", "tone": "good" }
+      ],
+      "freshness": [
+        { "below": 56, "id": "last", "labelTh": "วันสุดท้าย", "tone": "bad" },
+        { "below": 80, "id": "aging", "labelTh": "ควรรีบใช้", "tone": "warn" },
+        { "below": 101, "id": "fresh", "labelTh": "สด", "tone": "good" }
+      ],
+      "daysCover": [
+        { "below": 0.5, "id": "critical", "labelTh": "ใกล้หมด", "tone": "bad" },
+        { "below": 1, "id": "low", "labelTh": "ไม่พอทั้งวัน", "tone": "warn" },
+        { "below": null, "id": "enough", "labelTh": "พอใช้", "tone": "good" }
+      ]
+    },
+    "usageAverageDays": 3,
+    "orderStepUnits": 5,
+    "orderMaxUnitsPerPress": 50,
+    "expiringWithinDays": 1,
+    "prioritizeCooldownGameMinutes": 30,
+    "queueStatesTh": { "waiting": "รอปรุง", "cooking": "กำลังปรุง", "serving": "กำลังเสิร์ฟ", "blocked": "ขาดวัตถุดิบ" }
+  },
+  "guests": {
+    "bands": {
+      "patience": [
+        { "below": 20, "id": "leaving", "labelTh": "ใกล้ออกก่อน", "tone": "bad", "icon": "angry" },
+        { "below": 40, "id": "irritated", "labelTh": "หงุดหงิด", "tone": "warn", "icon": "angry" },
+        { "below": 70, "id": "okay", "labelTh": "เฉย ๆ", "tone": "ok", "icon": "neutral" },
+        { "below": 101, "id": "happy", "labelTh": "พอใจ", "tone": "good", "icon": "happy" }
+      ],
+      "satisfaction": [
+        { "below": 40, "id": "bad", "labelTh": "แย่", "tone": "bad", "icon": "angry" },
+        { "below": 55, "id": "weak", "labelTh": "ต่ำ", "tone": "warn", "icon": "angry" },
+        { "below": 70, "id": "okay", "labelTh": "พอใช้", "tone": "ok", "icon": "neutral" },
+        { "below": 85, "id": "good", "labelTh": "ดี", "tone": "good", "icon": "happy" },
+        { "below": 101, "id": "great", "labelTh": "ดีมาก", "tone": "good", "icon": "happy" }
+      ]
+    },
+    "needsTh": {
+      "checkIn": "รอเช็กอิน",
+      "onsen": "อยากแช่ออนเซ็น",
+      "food": "หิว รอมื้ออาหาร",
+      "sleep": "อยากนอน",
+      "checkout": "รอจ่ายเงิน",
+      "souvenir-shop": "อยากซื้อของฝาก",
+      "tea-room": "อยากดื่มชา",
+      "yukata-rental": "อยากใส่ยูกาตะ",
+      "courtyard": "อยากเดินเล่นในสวน",
+      "massage": "อยากนวด"
+    },
+    "roomNumber": { "floorMultiplier": 100, "startAt": 1, "orderTh": "นับกลุ่มห้องพักจากซ้ายไปขวาในแต่ละชั้น" },
+    "topBarReputation": { "showAs": "0-100", "withTierName": true },
+    "reviews": {
+      "keepLatest": 50,
+      "averageLastDays": 7,
+      "maxSentences": 2,
+      "templatesTh": {
+        "room": { "good": "ห้องพักนอนสบาย", "bad": "ห้องพักยังไม่น่านอน" },
+        "onsen": { "good": "ออนเซ็นอุ่นสบาย", "bad": "ออนเซ็นไม่ค่อยผ่อนคลาย" },
+        "food": { "good": "อาหารอร่อย", "bad": "อาหารยังไม่ถูกใจ" },
+        "cleanliness": { "good": "สะอาดทุกมุม", "bad": "บางห้องไม่ค่อยสะอาด" },
+        "service": { "good": "พนักงานดูแลดี", "bad": "รอนานไปหน่อย" },
+        "facilities": { "good": "บรรยากาศน่าเดินเล่น", "bad": "มีอะไรให้ทำน้อยไป" },
+        "value": { "good": "คุ้มราคา", "bad": "ราคาสูงไปนิด" }
+      },
+      "primaryLikeTh": "ได้{like}อย่างที่ชอบ",
+      "earlyLeaveTh": "รอไม่ไหวเลยขอกลับก่อน"
+    },
+    "priceForecast": {
+      "categoriesAffectingDemand": { "room": "overnight", "onsen": "day" },
+      "warnWhenDemandBelow": 0.8
+    }
+  },
+  "alerts": [
+    {
+      "id": "room-no-staff",
+      "menu": "staff",
+      "tab": "team",
+      "priority": 1,
+      "when": { "metric": "roomsBelowMinStaff", "op": ">", "value": 0 },
+      "textTh": "{count} ห้องขาดพนักงาน เปิดไม่ได้"
+    },
+    {
+      "id": "leave-request",
+      "menu": "staff",
+      "tab": "team",
+      "priority": 2,
+      "when": { "metric": "pendingLeaveRequests", "op": ">", "value": 0 },
+      "textTh": "{name} ขอลาพรุ่งนี้"
+    },
+    {
+      "id": "staff-tired",
+      "menu": "staff",
+      "tab": "team",
+      "priority": 3,
+      "when": { "metric": "tiredWorkers", "op": ">", "value": 0 },
+      "textTh": "{count} ตัวเหนื่อย ควรพัก"
+    },
+    {
+      "id": "staff-unassigned",
+      "menu": "staff",
+      "tab": "team",
+      "priority": 4,
+      "when": { "metric": "unassignedStaff", "op": ">", "value": 0 },
+      "textTh": "{count} ตัวยังไม่มีหน้าที่"
+    },
+    {
+      "id": "meal-no-dish",
+      "menu": "food",
+      "tab": "menu",
+      "priority": 1,
+      "when": { "metric": "mealsWithoutDish", "op": ">", "value": 0 },
+      "textTh": "มื้อ{meal}ไม่มีเมนูเปิดขาย"
+    },
+    {
+      "id": "stock-critical",
+      "menu": "food",
+      "tab": "stock",
+      "priority": 2,
+      "when": { "metric": "ingredientsCritical", "op": ">", "value": 0 },
+      "textTh": "วัตถุดิบใกล้หมด · {ingredient}เหลือ {units} หน่วย"
+    },
+    {
+      "id": "kitchen-late",
+      "menu": "food",
+      "tab": "queue",
+      "priority": 2,
+      "when": { "metric": "ordersPastGrace", "op": ">", "value": 0 },
+      "textTh": "{count} จานรอนานเกิน {graceMinutes} นาที"
+    },
+    {
+      "id": "stock-expiring",
+      "menu": "food",
+      "tab": "stock",
+      "priority": 4,
+      "when": { "metric": "ingredientsExpiring", "op": ">", "value": 0 },
+      "textTh": "{ingredient}ใกล้หมดอายุ"
+    },
+    {
+      "id": "guest-leaving",
+      "menu": "guests",
+      "tab": "staying",
+      "priority": 1,
+      "when": { "metric": "guestsNearLeaving", "op": ">", "value": 0 },
+      "textTh": "{count} ตัวใกล้ออกก่อนกำหนด"
+    },
+    {
+      "id": "no-room-for-party",
+      "menu": "guests",
+      "tab": "prices",
+      "priority": 3,
+      "when": { "metric": "partiesTurnedAwayYesterday", "op": ">", "value": 0 },
+      "textTh": "เมื่อวานห้องไม่พอ {count} ตัว ควรเพิ่มห้องพัก"
+    },
+    {
+      "id": "low-reviews",
+      "menu": "guests",
+      "tab": "reviews",
+      "priority": 3,
+      "when": { "metric": "lowStarReviewsToday", "op": ">=", "value": 2 },
+      "textTh": "วันนี้มีรีวิว 1–2 ดาว {count} รายการ"
+    }
+  ],
+  "metricsTh": {
+    "roomsBelowMinStaff": "ห้องที่คนประจำต่ำกว่า staff.min และไม่มีคนช่วย",
+    "pendingLeaveRequests": "คำขอลาที่ยังไม่ตอบ",
+    "tiredWorkers": "พนักงานที่กำลังทำงานและเหนื่อยถึง fatigue.breakAt",
+    "unassignedStaff": "พนักงานที่ยังไม่มีห้อง",
+    "mealsWithoutDish": "มื้อที่ไม่มีเมนูเปิดขายและมีวัตถุดิบพอหนึ่งจาน",
+    "ingredientsCritical": "วัตถุดิบของเมนูที่เปิดขายซึ่งอยู่แถบ critical",
+    "ordersPastGrace": "จานที่รอนานเกิน patience.waiting.food.graceMinutes",
+    "ingredientsExpiring": "ล็อตที่เหลืออายุไม่เกิน food.expiringWithinDays",
+    "guestsNearLeaving": "แขกที่ความอดทนอยู่แถบ leaving",
+    "partiesTurnedAwayYesterday": "จำนวนตัวที่ไม่มีห้องวางทั้งกลุ่มเมื่อวาน",
+    "lowStarReviewsToday": "รีวิว 1–2 ดาวที่ได้วันนี้"
+  },
+  "playerDefaults": {
+    "priceMultipliers": { "room": 1, "onsen": 1, "food": 1, "souvenir": 1, "service": 1 },
+    "itemPriceOverrides": {},
+    "activeMenu": [ "morning-set", "udon", "tofu-hotpot", "fish-set", "spring-bamboo-rice" ],
+    "autoSwapSeasonalDishes": true,
+    "autoOrderAll": true,
+    "autoOrderOff": [],
+    "autoBreaks": true,
+    "autoTempHelper": true
+  }
+}

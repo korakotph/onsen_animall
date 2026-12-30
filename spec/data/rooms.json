@@ -1,0 +1,323 @@
+{
+  "schemaVersion": 1,
+  "notes": "ตัวเลขเริ่มต้นเพื่อทดสอบ ต้องจูนทีหลัง; 1 บล็อก = 192×224 px; ห้องซื้อทีละ 1 ช่องห้อง (slot) = grid.blocksPerSlot บล็อก; อาร์เรย์สามค่าและ size 1/2/3 = ห้องกว้าง 2/4/6 บล็อก; slotCost = ราคาของช่องห้องที่ทำให้กลุ่มกว้าง 2/4/6 บล็อก (ไม่ใช่ราคารวม); บันได 1 ชิ้นกว้าง stairs.widthBlocks บล็อก; grid.columns และ starterLayout.column (ขอบซ้าย) มีหน่วยเป็นบล็อก; grid.maxFloors = null คือไม่จำกัดจำนวนชั้น; imageSet = placeholder คือยังไม่มีภาพ ให้โค้ดวาดกรอบสีและชื่อห้องตาม placeholder ห้ามโหลดไฟล์ เมื่อภาพผ่านอนุมัติให้เปลี่ยน imageSet เป็นชื่อโฟลเดอร์ใน design/",
+  "imageSet": "expansion-v18",
+  "imagePath": "design/{set}/rooms/{id}-{blocks}b.png",
+  "placeholder": {
+    "fill": "#EADFC8",
+    "border": "#8A6A4F",
+    "textColor": "#493428",
+    "text": "{nameTh}"
+  },
+  "grid": { "subgridPx": 32, "blockWidthPx": 192, "blockHeightPx": 224, "blocksPerSlot": 2, "maxGroupSize": 3, "columns": 28, "maxFloors": null },
+  "construction": { "refundRate": 0.5, "moveFeeRate": 0.1 },
+  "stairs": {
+    "nameTh": "บันได",
+    "widthBlocks": 1,
+    "widthPx": 192,
+    "heightPx": 224,
+    "imageSet": "expansion-v18",
+    "imagePath": "design/{set}/stairs/straight.png",
+    "slotCost": 1500,
+    "upkeepPerDay": 15,
+    "unlockReputation": 0,
+    "climbRealSeconds": 2.5
+  },
+  "condition": {
+    "start": 100,
+    "decayPerDay": 3,
+    "decayPerUse": 0.15,
+    "effectivenessAtZero": 0.6,
+    "repairBelow": 75,
+    "closeBelow": 20,
+    "outsourceCostPerPointPerSlot": 8,
+    "workshopCostPerPointPerSlot": 3
+  },
+  "cleanliness": {
+    "start": 100,
+    "dropPerUse": 1.5,
+    "staffRestorePerHour": 12,
+    "selfRestorePerHour": 4,
+    "dirtyBelow": 50,
+    "guestRoomAfterCleaning": 95,
+    "guestRoomDropPerNight": 40
+  },
+  "supportRoleEffects": {
+    "luggage": { "checkInMinutes": -0.25 },
+    "roomDelivery": { "serviceScore": 5 },
+    "ingredientPrep": { "cookMinutes": -0.2 },
+    "towelCare": { "onsenCleaningRate": 0.3 },
+    "stockWrapping": { "sales": 0.1 },
+    "laundryFolding": { "housekeepingMinutes": -0.2 }
+  },
+  "starterLayout": [
+    { "room": "reception", "floor": 1, "column": 8 },
+    { "room": "restaurant", "floor": 1, "column": 10 },
+    { "room": "kitchen", "floor": 1, "column": 12 },
+    { "room": "stairs", "floor": 1, "column": 14 },
+    { "room": "laundry", "floor": 1, "column": 15 },
+    { "room": "onsen", "floor": 1, "column": 17 },
+    { "room": "guest-room", "floor": 2, "column": 8 },
+    { "room": "guest-room", "floor": 2, "column": 10 },
+    { "room": "guest-room", "floor": 2, "column": 12 },
+    { "room": "stairs", "floor": 2, "column": 14 }
+  ],
+  "rooms": [
+    {
+      "id": "guest-room",
+      "nameTh": "ห้องพัก",
+      "functionTh": "แขกค้างคืน นอนและพักผ่อน",
+      "unlockReputation": 0,
+      "slotCost": [ 7500, 8500, 9000 ],
+      "upkeepPerDay": [ 120, 225, 325 ],
+      "capacity": [ 1, 2, 3 ],
+      "capacityUnitTh": "ฟูก",
+      "useMinutes": 0,
+      "staff": {
+        "min": [ 0, 0, 0 ],
+        "recommended": [ 0, 0, 0 ],
+        "roles": []
+      },
+      "quality": [ 60, 72, 84 ],
+      "ambience": [ 0, 0, 3 ],
+      "satisfactionFactor": "room",
+      "chargePerGuest": [ 900, 980, 1060 ],
+      "noisy": false,
+      "cleaningMinutesPerFuton": 40
+    },
+    {
+      "id": "onsen",
+      "nameTh": "ออนเซ็น",
+      "functionTh": "แช่น้ำร้อน แขกค้างคืนใช้ฟรี แขกไปกลับซื้อตั๋ว",
+      "unlockReputation": 0,
+      "slotCost": [ 13500, 15000, 18000 ],
+      "upkeepPerDay": [ 300, 555, 795 ],
+      "capacity": [ 3, 7, 12 ],
+      "capacityUnitTh": "แขกพร้อมกัน",
+      "useMinutes": 45,
+      "staff": {
+        "min": [ 1, 1, 1 ],
+        "recommended": [ 1, 2, 2 ],
+        "roles": [ "onsenCare", "towelCare" ]
+      },
+      "quality": [ 62, 75, 88 ],
+      "ambience": [ 0, 4, 8 ],
+      "satisfactionFactor": "onsen",
+      "chargePerGuest": [ 250, 310, 370 ],
+      "noisy": false
+    },
+    {
+      "id": "restaurant",
+      "nameTh": "ร้านอาหาร",
+      "functionTh": "นั่งกินอาหารจากครัว",
+      "unlockReputation": 0,
+      "slotCost": [ 9000, 10000, 11500 ],
+      "upkeepPerDay": [ 150, 285, 405 ],
+      "capacity": [ 2, 4, 6 ],
+      "capacityUnitTh": "ที่นั่ง",
+      "useMinutes": 40,
+      "staff": {
+        "min": [ 1, 1, 1 ],
+        "recommended": [ 1, 1, 2 ],
+        "roles": [ "serving" ]
+      },
+      "quality": [ 60, 70, 82 ],
+      "ambience": [ 0, 2, 4 ],
+      "satisfactionFactor": "food",
+      "chargePerGuest": [ 0, 0, 0 ],
+      "noisy": true
+    },
+    {
+      "id": "kitchen",
+      "nameTh": "ครัว",
+      "functionTh": "ปรุงอาหารและเก็บวัตถุดิบ",
+      "unlockReputation": 0,
+      "slotCost": [ 10000, 10500, 12000 ],
+      "upkeepPerDay": [ 195, 360, 510 ],
+      "capacity": [ 2, 5, 8 ],
+      "capacityUnitTh": "จานที่ปรุงพร้อมกัน",
+      "useMinutes": 0,
+      "staff": {
+        "min": [ 1, 1, 1 ],
+        "recommended": [ 1, 2, 3 ],
+        "roles": [ "cooking", "ingredientPrep" ]
+      },
+      "quality": [ 60, 68, 76 ],
+      "ambience": [ 0, 0, 0 ],
+      "satisfactionFactor": "food",
+      "chargePerGuest": [ 0, 0, 0 ],
+      "noisy": true,
+      "storageUnits": [ 80, 180, 300 ]
+    },
+    {
+      "id": "souvenir-shop",
+      "nameTh": "ร้านของฝาก",
+      "functionTh": "ขายของที่ระลึก",
+      "unlockReputation": 5,
+      "slotCost": [ 7500, 8500, 10000 ],
+      "upkeepPerDay": [ 105, 195, 280 ],
+      "capacity": [ 3, 6, 10 ],
+      "capacityUnitTh": "แขกพร้อมกัน",
+      "useMinutes": 20,
+      "staff": {
+        "min": [ 1, 1, 1 ],
+        "recommended": [ 1, 1, 2 ],
+        "roles": [ "souvenirAdvice", "stockWrapping" ]
+      },
+      "quality": [ 58, 70, 82 ],
+      "ambience": [ 2, 4, 6 ],
+      "satisfactionFactor": "facilities",
+      "chargePerGuest": [ 0, 0, 0 ],
+      "noisy": false,
+      "displayItems": [ 3, 5, 6 ]
+    },
+    {
+      "id": "reception",
+      "nameTh": "โถงต้อนรับ",
+      "functionTh": "เช็กอิน ฝากกระเป๋า ชำระเงิน และฐานงานส่งของ",
+      "unlockReputation": 0,
+      "slotCost": [ 6000, 7000, 8500 ],
+      "upkeepPerDay": [ 90, 165, 235 ],
+      "capacity": [ 1, 2, 3 ],
+      "capacityUnitTh": "เคาน์เตอร์บริการ",
+      "useMinutes": 8,
+      "staff": {
+        "min": [ 1, 1, 1 ],
+        "recommended": [ 1, 2, 3 ],
+        "roles": [ "checkIn", "luggage", "roomDelivery" ]
+      },
+      "quality": [ 60, 70, 80 ],
+      "ambience": [ 0, 3, 5 ],
+      "satisfactionFactor": "service",
+      "chargePerGuest": [ 0, 0, 0 ],
+      "noisy": false,
+      "waitingSeats": [ 3, 6, 10 ]
+    },
+    {
+      "id": "tea-room",
+      "nameTh": "ห้องชา",
+      "functionTh": "ดื่มชา กินขนม ชมพิธีชา",
+      "unlockReputation": 15,
+      "slotCost": [ 10500, 11500, 13000 ],
+      "upkeepPerDay": [ 135, 250, 355 ],
+      "capacity": [ 2, 4, 7 ],
+      "capacityUnitTh": "ที่นั่ง",
+      "useMinutes": 30,
+      "staff": {
+        "min": [ 1, 1, 1 ],
+        "recommended": [ 1, 1, 2 ],
+        "roles": [ "teaCeremony" ]
+      },
+      "quality": [ 64, 74, 86 ],
+      "ambience": [ 4, 7, 10 ],
+      "satisfactionFactor": "facilities",
+      "chargePerGuest": [ 0, 0, 0 ],
+      "noisy": false
+    },
+    {
+      "id": "laundry",
+      "nameTh": "ห้องซักผ้า",
+      "functionTh": "ซักพับผ้าของห้องพักและบ่อ และฐานงานแม่บ้าน",
+      "unlockReputation": 0,
+      "slotCost": [ 6000, 7000, 7500 ],
+      "upkeepPerDay": [ 135, 250, 355 ],
+      "capacity": [ 3, 7, 12 ],
+      "capacityUnitTh": "ชุดผ้าต่อชั่วโมง",
+      "useMinutes": 0,
+      "staff": {
+        "min": [ 1, 1, 1 ],
+        "recommended": [ 1, 2, 3 ],
+        "roles": [ "housekeeping", "laundryFolding" ]
+      },
+      "quality": [ 60, 70, 80 ],
+      "ambience": [ 0, 0, 0 ],
+      "satisfactionFactor": "cleanliness",
+      "chargePerGuest": [ 0, 0, 0 ],
+      "noisy": true
+    },
+    {
+      "id": "yukata-rental",
+      "nameTh": "ห้องเช่ายูกาตะ",
+      "functionTh": "เช่าชุดใส่เดินเล่น",
+      "unlockReputation": 20,
+      "slotCost": [ 9000, 10000, 11500 ],
+      "upkeepPerDay": [ 105, 195, 280 ],
+      "capacity": [ 2, 4, 7 ],
+      "capacityUnitTh": "แขกพร้อมกัน",
+      "useMinutes": 10,
+      "staff": {
+        "min": [ 1, 1, 1 ],
+        "recommended": [ 1, 1, 2 ],
+        "roles": [ "yukataFitting" ]
+      },
+      "quality": [ 60, 72, 84 ],
+      "ambience": [ 2, 4, 7 ],
+      "satisfactionFactor": "facilities",
+      "chargePerGuest": [ 220, 250, 280 ],
+      "noisy": false
+    },
+    {
+      "id": "courtyard",
+      "nameTh": "สวนในอาคาร",
+      "functionTh": "เดินเล่น เพิ่มบรรยากาศทั้งเรียวกัง",
+      "unlockReputation": 10,
+      "slotCost": [ 7500, 10500, 15000 ],
+      "upkeepPerDay": [ 120, 240, 375 ],
+      "capacity": [ 4, 8, 14 ],
+      "capacityUnitTh": "แขกพร้อมกัน",
+      "useMinutes": 25,
+      "staff": {
+        "min": [ 0, 0, 0 ],
+        "recommended": [ 1, 1, 2 ],
+        "roles": [ "gardening" ]
+      },
+      "quality": [ 62, 75, 90 ],
+      "ambience": [ 8, 17, 28 ],
+      "satisfactionFactor": "facilities",
+      "chargePerGuest": [ 0, 0, 0 ],
+      "noisy": false
+    },
+    {
+      "id": "massage",
+      "nameTh": "ห้องนวด",
+      "functionTh": "นวดผ่อนคลาย ลดความหงุดหงิด",
+      "unlockReputation": 30,
+      "slotCost": [ 13500, 14500, 16500 ],
+      "upkeepPerDay": [ 150, 280, 400 ],
+      "capacity": [ 1, 2, 3 ],
+      "capacityUnitTh": "เตียง",
+      "useMinutes": 45,
+      "staff": {
+        "min": [ 1, 1, 1 ],
+        "recommended": [ 1, 2, 3 ],
+        "roles": [ "massage" ]
+      },
+      "quality": [ 66, 76, 86 ],
+      "ambience": [ 2, 3, 4 ],
+      "satisfactionFactor": "facilities",
+      "chargePerGuest": [ 650, 720, 790 ],
+      "noisy": false
+    },
+    {
+      "id": "workshop",
+      "nameTh": "ห้องซ่อมบำรุง",
+      "functionTh": "ซ่อมห้องเองแทนการจ้างช่างนอก",
+      "unlockReputation": 0,
+      "slotCost": [ 7500, 8500, 10000 ],
+      "upkeepPerDay": [ 120, 225, 325 ],
+      "capacity": [ 12, 26, 42 ],
+      "capacityUnitTh": "ช่องที่ดูแลได้",
+      "useMinutes": 0,
+      "staff": {
+        "min": [ 1, 1, 1 ],
+        "recommended": [ 1, 1, 2 ],
+        "roles": [ "repair" ]
+      },
+      "quality": [ 60, 68, 76 ],
+      "ambience": [ 0, 0, 0 ],
+      "satisfactionFactor": "condition",
+      "chargePerGuest": [ 0, 0, 0 ],
+      "noisy": true
+    }
+  ]
+}

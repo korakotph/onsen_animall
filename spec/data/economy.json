@@ -1,0 +1,681 @@
+{
+  "schemaVersion": 1,
+  "notes": "ตัวเลขเริ่มต้นเพื่อทดสอบ ต้องจูนทีหลัง; เงินเป็นเยนในเกม; โอกาสและอัตราเป็นทศนิยม 0–1; เวลาที่ลงท้าย Minutes/Hour เป็นเวลาในเกม",
+  "time": {
+    "dayRealSeconds": 360,
+    "realSecondsPerGameHour": 15,
+    "speeds": [ 0, 1, 2 ],
+    "daysPerSeason": 7,
+    "startDay": 1,
+    "startHour": 8,
+    "startSeason": "spring",
+    "offlineProgress": false,
+    "walkPxPerRealSecond": 160,
+    "hours": {
+      "staffDay": [ 6, 22 ],
+      "onsen": [ 6, 22 ],
+      "breakfast": [ 6.5, 9 ],
+      "lunch": [ 11, 14 ],
+      "dinner": [ 17, 21 ],
+      "leisure": [ 9, 21 ],
+      "checkOut": [ 8, 10 ],
+      "dayArrival": [ 9, 16 ],
+      "overnightArrival": [ 14, 19 ],
+      "dayVisitorLeaveBy": 18,
+      "guestSleep": [ 22, 6.5 ],
+      "ledgerClose": 24
+    }
+  },
+  "seasons": [
+    {
+      "id": "spring",
+      "nameTh": "ใบไม้ผลิ",
+      "demandMultiplier": 1.1,
+      "roomPriceMultiplier": 1.05,
+      "onsenTicketMultiplier": 1,
+      "upkeepMultiplier": 1,
+      "activityMultiplier": { "courtyard": 1.4, "yukata-rental": 1.1 }
+    },
+    {
+      "id": "summer",
+      "nameTh": "ร้อน",
+      "demandMultiplier": 0.95,
+      "roomPriceMultiplier": 1,
+      "onsenTicketMultiplier": 0.85,
+      "upkeepMultiplier": 1,
+      "activityMultiplier": { "yukata-rental": 1.5, "tea-room": 1.1 }
+    },
+    {
+      "id": "autumn",
+      "nameTh": "ใบไม้ร่วง",
+      "demandMultiplier": 1.2,
+      "roomPriceMultiplier": 1.1,
+      "onsenTicketMultiplier": 1.05,
+      "upkeepMultiplier": 1,
+      "activityMultiplier": { "courtyard": 1.5, "souvenir-shop": 1.15 }
+    },
+    {
+      "id": "winter",
+      "nameTh": "หนาว",
+      "demandMultiplier": 1.05,
+      "roomPriceMultiplier": 1.05,
+      "onsenTicketMultiplier": 1.25,
+      "upkeepMultiplier": 1.15,
+      "activityMultiplier": { "courtyard": 0.6, "massage": 1.2, "tea-room": 1.2 }
+    }
+  ],
+  "favoriteSeasonSpawnMultiplier": 2,
+  "money": {
+    "startingCash": 20000,
+    "openingSupport": { "days": 1, "shareOfWagesAndUpkeep": 0.6, "labelTh": "เงินสนับสนุนวันเปิดร้าน" },
+    "safetyLoan": { "triggerCashBelow": 0, "amount": 10000, "maxOutstanding": 20000, "interestRate": 0, "repayShareOfDailyProfit": 0.2 },
+    "negativeCashBlocks": [ "build", "hire", "emergencyOrder" ]
+  },
+  "pricing": {
+    "playerMultiplier": { "min": 0.8, "max": 1.3, "step": 0.05, "default": 1 },
+    "categories": [ "room", "onsen", "food", "souvenir", "service" ],
+    "demandElasticity": 1.5,
+    "itemOverrideCategories": [ "food", "souvenir" ],
+    "earlyLeaveRoomRefundRate": 0.5
+  },
+  "demand": {
+    "overnightBase": 2.5,
+    "overnightPerReputation": 0.22,
+    "dayVisitorBase": 4,
+    "dayVisitorPerReputation": 0.16,
+    "varietyBonusPerOptionalRoomType": 0.03,
+    "optionalRoomTypes": [ "souvenir-shop", "tea-room", "yukata-rental", "courtyard", "massage" ],
+    "dailyRandomRange": [ 0.85, 1.15 ],
+    "openingRamp": { "startMultiplier": 0.5, "fullDay": 8 }
+  },
+  "segments": [
+    {
+      "id": "day-visitor",
+      "nameTh": "แขกไปกลับ",
+      "stay": "day",
+      "minReputation": 0,
+      "weight": 100,
+      "nightsChance": {},
+      "partySizeChance": { "1": 0.5, "2": 0.35, "3": 0.15 },
+      "priceSensitivity": 1.2,
+      "patienceMultiplier": 1,
+      "expectationOffset": 0,
+      "onsenVisits": 1,
+      "meals": { "lunch": 0.5 },
+      "activityChance": { "souvenir-shop": 0.35, "tea-room": 0.25, "yukata-rental": 0.15, "courtyard": 0.4, "massage": 0.1 },
+      "souvenirItems": 1
+    },
+    {
+      "id": "traveller",
+      "nameTh": "นักเดินทาง",
+      "stay": "overnight",
+      "minReputation": 0,
+      "weight": 50,
+      "nightsChance": { "1": 0.9, "2": 0.1 },
+      "partySizeChance": { "1": 0.5, "2": 0.35, "3": 0.15 },
+      "priceSensitivity": 1,
+      "patienceMultiplier": 1,
+      "expectationOffset": 0,
+      "onsenVisits": 2,
+      "meals": { "dinner": 0.8, "breakfast": 0.85 },
+      "activityChance": { "souvenir-shop": 0.5, "tea-room": 0.3, "yukata-rental": 0.3, "courtyard": 0.5, "massage": 0.15 },
+      "souvenirItems": 1.2
+    },
+    {
+      "id": "foodie",
+      "nameTh": "สายกิน",
+      "stay": "overnight",
+      "minReputation": 10,
+      "weight": 25,
+      "nightsChance": { "1": 1 },
+      "partySizeChance": { "1": 0.3, "2": 0.5, "3": 0.2 },
+      "priceSensitivity": 0.8,
+      "patienceMultiplier": 1.1,
+      "expectationOffset": -2,
+      "onsenVisits": 1,
+      "meals": { "dinner": 1, "breakfast": 1 },
+      "activityChance": { "souvenir-shop": 0.5, "tea-room": 0.6, "yukata-rental": 0.2, "courtyard": 0.4, "massage": 0.1 },
+      "souvenirItems": 1.3
+    },
+    {
+      "id": "relaxer",
+      "nameTh": "สายพักผ่อน",
+      "stay": "overnight",
+      "minReputation": 20,
+      "weight": 25,
+      "nightsChance": { "1": 0.6, "2": 0.4 },
+      "partySizeChance": { "1": 0.4, "2": 0.5, "3": 0.1 },
+      "priceSensitivity": 0.8,
+      "patienceMultiplier": 0.85,
+      "expectationOffset": -2,
+      "onsenVisits": 3,
+      "meals": { "dinner": 0.8, "breakfast": 0.8 },
+      "activityChance": { "souvenir-shop": 0.35, "tea-room": 0.5, "yukata-rental": 0.4, "courtyard": 0.7, "massage": 0.6 },
+      "souvenirItems": 1.1
+    },
+    {
+      "id": "vip",
+      "nameTh": "แขกพิเศษ",
+      "stay": "overnight",
+      "minReputation": 50,
+      "weight": 12,
+      "nightsChance": { "1": 0.7, "2": 0.3 },
+      "partySizeChance": { "1": 0.4, "2": 0.6 },
+      "priceSensitivity": 0.4,
+      "patienceMultiplier": 1.35,
+      "expectationOffset": -6,
+      "onsenVisits": 2,
+      "meals": { "dinner": 1, "breakfast": 1 },
+      "activityChance": { "souvenir-shop": 0.8, "tea-room": 0.8, "yukata-rental": 0.6, "courtyard": 0.8, "massage": 0.7 },
+      "souvenirItems": 2.5
+    }
+  ],
+  "satisfaction": {
+    "factorLabelsTh": {
+      "room": "ห้องพัก",
+      "onsen": "ออนเซ็น",
+      "food": "อาหาร",
+      "cleanliness": "ความสะอาด",
+      "service": "บริการ",
+      "facilities": "บรรยากาศและกิจกรรม",
+      "value": "ความคุ้มราคา"
+    },
+    "weights": {
+      "overnight": { "room": 0.24, "onsen": 0.2, "food": 0.18, "cleanliness": 0.12, "service": 0.11, "facilities": 0.08, "value": 0.07 },
+      "day": { "room": 0, "onsen": 0.38, "food": 0.18, "cleanliness": 0.15, "service": 0.14, "facilities": 0.08, "value": 0.07 }
+    },
+    "facilityBlend": { "roomQuality": 0.6, "staffQuality": 0.4 },
+    "crowdedAbove": 0.8,
+    "crowdedPenalty": 10,
+    "missingNeedScore": 20,
+    "facilitiesBase": 40,
+    "extraSameTypeAmbienceRate": 0.25,
+    "facilitiesBlend": { "ambience": 0.6, "activities": 0.4 },
+    "valueBase": 75,
+    "valuePerPriceStep": 100,
+    "serviceBlend": { "staffQuality": 0.5, "promptness": 0.5 },
+    "promptnessLossPerWaitMinute": 2,
+    "primaryLikeBonus": 8,
+    "secondaryLikeBonus": 4,
+    "patiencePenaltyRate": 0.25
+  },
+  "patience": {
+    "start": 100,
+    "irritatedBelow": 40,
+    "leaveAt": 0,
+    "recoverPerActivity": 5,
+    "recoverFromMassage": 20,
+    "waiting": {
+      "checkIn": { "graceMinutes": 15, "lossPerMinute": 1 },
+      "roomNotReady": { "graceMinutes": 15, "lossPerMinute": 0.8 },
+      "onsen": { "graceMinutes": 10, "lossPerMinute": 0.7 },
+      "food": { "graceMinutes": 25, "lossPerMinute": 0.8 },
+      "checkout": { "graceMinutes": 10, "lossPerMinute": 0.8 },
+      "activity": { "graceMinutes": 10, "lossPerMinute": 0.4 }
+    },
+    "maxQueueMinutes": { "onsen": 45, "food": 60, "activity": 25 },
+    "events": { "needUnavailable": -15, "dirtyFacility": -10, "menuSoldOut": -8, "noisyNight": -10, "overcrowded": -5 }
+  },
+  "reviews": {
+    "chance": 0.6,
+    "earlyLeaveAlwaysReviews": true,
+    "starMinSatisfaction": { "1": 0, "2": 40, "3": 55, "4": 70, "5": 85 },
+    "reputationDelta": { "1": -0.6, "2": -0.3, "3": 0, "4": 0.15, "5": 0.3 },
+    "maxDailyLoss": 4
+  },
+  "reputation": {
+    "start": 10,
+    "min": 0,
+    "max": 100,
+    "gainDiminishes": true,
+    "tiers": [
+      { "min": 0, "nameTh": "เรียวกังริมทาง", "expectationOffset": 0 },
+      { "min": 20, "nameTh": "ที่พักน่ารู้จัก", "expectationOffset": -2 },
+      { "min": 40, "nameTh": "เรียวกังยอดนิยม", "expectationOffset": -5 },
+      { "min": 60, "nameTh": "เรียวกังมีชื่อ", "expectationOffset": -8 },
+      { "min": 80, "nameTh": "เรียวกังในตำนาน", "expectationOffset": -11 }
+    ]
+  },
+  "staff": {
+    "starter": [ "calico-cat", "rabbit", "otter", "panda", "fox" ],
+    "hireFeeDays": 3,
+    "candidatePoolSize": 3,
+    "candidateRefreshHour": 6,
+    "maxStaff": 40,
+    "severanceDays": 0,
+    "tempHelper": { "wagePerDay": 900, "skillLevel": 2 },
+    "fatigue": {
+      "max": 100,
+      "breakAt": 70,
+      "resumeAt": 30,
+      "breakRecoveryPerHour": 20,
+      "forcedRestAt": 90,
+      "efficiencyBands": [
+        { "below": 50, "speed": 1, "qualityOffset": 0 },
+        { "below": 70, "speed": 0.9, "qualityOffset": -3 },
+        { "below": 90, "speed": 0.75, "qualityOffset": -8 },
+        { "below": 101, "speed": 0, "qualityOffset": 0 }
+      ]
+    },
+    "mood": {
+      "start": 75,
+      "min": 0,
+      "max": 100,
+      "qualityOffsetLow": -8,
+      "lowBelow": 30,
+      "qualityOffsetHigh": 4,
+      "highFrom": 80,
+      "dailyWellRested": 3,
+      "dailyOverworked": -6,
+      "overworkedFatigue": 80,
+      "leaveApproved": 15,
+      "leaveRefused": -15,
+      "unpaidWage": -20
+    },
+    "leave": { "requestAfterWorkDays": 6, "maxShareOffPerDay": 0.2, "paidShareOfWage": 0.5, "recoveryPerHour": 15, "moodBreakBelow": 15, "moodBreakDays": 2 }
+  },
+  "ingredients": [
+    { "id": "rice", "nameTh": "ข้าว", "unitCost": 20, "shelfLifeDays": 14, "seasonal": false },
+    { "id": "noodles", "nameTh": "เส้นอุด้ง", "unitCost": 30, "shelfLifeDays": 5, "seasonal": false },
+    { "id": "vegetables", "nameTh": "ผัก", "unitCost": 25, "shelfLifeDays": 3, "seasonal": false },
+    { "id": "fish", "nameTh": "ปลา", "unitCost": 70, "shelfLifeDays": 2, "seasonal": false },
+    { "id": "tofu", "nameTh": "เต้าหู้", "unitCost": 30, "shelfLifeDays": 3, "seasonal": false },
+    { "id": "seaweed", "nameTh": "สาหร่ายและดาชิ", "unitCost": 20, "shelfLifeDays": 20, "seasonal": false },
+    { "id": "fruit", "nameTh": "ผลไม้", "unitCost": 35, "shelfLifeDays": 4, "seasonal": false },
+    { "id": "red-bean", "nameTh": "ถั่วแดง", "unitCost": 25, "shelfLifeDays": 14, "seasonal": false },
+    { "id": "tea-leaf", "nameTh": "ใบชา", "unitCost": 25, "shelfLifeDays": 28, "seasonal": false },
+    { "id": "herb", "nameTh": "สมุนไพร", "unitCost": 30, "shelfLifeDays": 7, "seasonal": false },
+    { "id": "seasonal-pick", "nameTh": "วัตถุดิบตามฤดู", "unitCost": 65, "shelfLifeDays": 2, "seasonal": true }
+  ],
+  "menu": [
+    {
+      "id": "morning-set",
+      "nameTh": "ชุดเช้าข้าวและซุปเต้าหู้",
+      "madeAt": "kitchen",
+      "meals": [ "breakfast" ],
+      "price": 320,
+      "ingredients": { "rice": 1, "tofu": 1, "seaweed": 1 },
+      "cookMinutes": 12,
+      "baseQuality": 62,
+      "tags": [],
+      "seasons": [],
+      "unlockReputation": 0
+    },
+    {
+      "id": "grilled-fish-breakfast",
+      "nameTh": "ชุดเช้าปลาย่าง",
+      "madeAt": "kitchen",
+      "meals": [ "breakfast" ],
+      "price": 450,
+      "ingredients": { "rice": 1, "fish": 1, "seaweed": 1 },
+      "cookMinutes": 18,
+      "baseQuality": 72,
+      "tags": [],
+      "seasons": [],
+      "unlockReputation": 15
+    },
+    {
+      "id": "udon",
+      "nameTh": "อุด้งร้อน",
+      "madeAt": "kitchen",
+      "meals": [ "lunch", "dinner" ],
+      "price": 420,
+      "ingredients": { "noodles": 1, "vegetables": 1, "seaweed": 1 },
+      "cookMinutes": 14,
+      "baseQuality": 62,
+      "tags": [],
+      "seasons": [],
+      "unlockReputation": 0
+    },
+    {
+      "id": "tofu-hotpot",
+      "nameTh": "หม้อไฟเต้าหู้",
+      "madeAt": "kitchen",
+      "meals": [ "lunch", "dinner" ],
+      "price": 560,
+      "ingredients": { "tofu": 2, "vegetables": 2, "seaweed": 1 },
+      "cookMinutes": 22,
+      "baseQuality": 70,
+      "tags": [],
+      "seasons": [],
+      "unlockReputation": 0
+    },
+    {
+      "id": "fish-set",
+      "nameTh": "ชุดปลาย่าง",
+      "madeAt": "kitchen",
+      "meals": [ "lunch", "dinner" ],
+      "price": 680,
+      "ingredients": { "rice": 1, "fish": 2, "vegetables": 1 },
+      "cookMinutes": 24,
+      "baseQuality": 76,
+      "tags": [],
+      "seasons": [],
+      "unlockReputation": 0
+    },
+    {
+      "id": "kaiseki",
+      "nameTh": "สำรับไคเซกิ",
+      "madeAt": "kitchen",
+      "meals": [ "dinner" ],
+      "price": 1400,
+      "ingredients": { "rice": 1, "fish": 2, "vegetables": 2, "tofu": 1, "seasonal-pick": 2 },
+      "cookMinutes": 40,
+      "baseQuality": 90,
+      "tags": [ "seasonalMeal" ],
+      "seasons": [],
+      "unlockReputation": 40
+    },
+    {
+      "id": "spring-bamboo-rice",
+      "nameTh": "ชุดข้าวหน่อไม้",
+      "madeAt": "kitchen",
+      "meals": [ "lunch", "dinner" ],
+      "price": 720,
+      "ingredients": { "rice": 1, "vegetables": 1, "seasonal-pick": 2 },
+      "cookMinutes": 22,
+      "baseQuality": 80,
+      "tags": [ "seasonalMeal" ],
+      "seasons": [ "spring" ],
+      "unlockReputation": 0
+    },
+    {
+      "id": "summer-cold-noodles",
+      "nameTh": "ชุดเส้นเย็นฤดูร้อน",
+      "madeAt": "kitchen",
+      "meals": [ "lunch", "dinner" ],
+      "price": 680,
+      "ingredients": { "noodles": 1, "vegetables": 1, "seasonal-pick": 2 },
+      "cookMinutes": 16,
+      "baseQuality": 79,
+      "tags": [ "seasonalMeal" ],
+      "seasons": [ "summer" ],
+      "unlockReputation": 0
+    },
+    {
+      "id": "autumn-mushroom-rice",
+      "nameTh": "ชุดข้าวเห็ดฤดูใบไม้ร่วง",
+      "madeAt": "kitchen",
+      "meals": [ "lunch", "dinner" ],
+      "price": 740,
+      "ingredients": { "rice": 1, "vegetables": 1, "seasonal-pick": 2 },
+      "cookMinutes": 22,
+      "baseQuality": 82,
+      "tags": [ "seasonalMeal" ],
+      "seasons": [ "autumn" ],
+      "unlockReputation": 0
+    },
+    {
+      "id": "winter-stew",
+      "nameTh": "หม้อตุ๋นฤดูหนาว",
+      "madeAt": "kitchen",
+      "meals": [ "lunch", "dinner" ],
+      "price": 760,
+      "ingredients": { "tofu": 1, "vegetables": 2, "seasonal-pick": 2 },
+      "cookMinutes": 28,
+      "baseQuality": 82,
+      "tags": [ "seasonalMeal" ],
+      "seasons": [ "winter" ],
+      "unlockReputation": 0
+    },
+    {
+      "id": "green-tea",
+      "nameTh": "ชาเขียวร้อน",
+      "madeAt": "tea-room",
+      "meals": [ "tea" ],
+      "price": 180,
+      "ingredients": { "tea-leaf": 1 },
+      "cookMinutes": 6,
+      "baseQuality": 70,
+      "tags": [ "hotTea" ],
+      "seasons": [],
+      "unlockReputation": 0
+    },
+    {
+      "id": "herbal-tea",
+      "nameTh": "ชาสมุนไพร",
+      "madeAt": "tea-room",
+      "meals": [ "tea" ],
+      "price": 220,
+      "ingredients": { "herb": 1 },
+      "cookMinutes": 6,
+      "baseQuality": 72,
+      "tags": [ "hotTea", "herbalTea" ],
+      "seasons": [],
+      "unlockReputation": 0
+    },
+    {
+      "id": "wagashi-tea-set",
+      "nameTh": "ชุดชากับขนมตามฤดู",
+      "madeAt": "tea-room",
+      "meals": [ "tea" ],
+      "price": 420,
+      "ingredients": { "tea-leaf": 1, "red-bean": 1, "seasonal-pick": 1 },
+      "cookMinutes": 10,
+      "baseQuality": 82,
+      "tags": [ "hotTea", "seasonalSweet" ],
+      "seasons": [],
+      "unlockReputation": 0
+    }
+  ],
+  "food": {
+    "qualityBlend": { "base": 0.5, "cook": 0.3, "freshness": 0.2 },
+    "restaurantBlend": { "dish": 0.7, "restaurant": 0.3 },
+    "seasonalDishBonus": 5,
+    "freshnessAtHalfLife": 80,
+    "freshnessAtLastDay": 55,
+    "favoriteTagChoiceMultiplier": 2.5,
+    "orderArrivesHour": 6,
+    "autoOrderBuffer": 0.1,
+    "emergencyPriceMultiplier": 1.5,
+    "cookingWasteRate": 0.04,
+    "leftoverWasteRate": 0.03,
+    "disposalCostPerUnit": 4,
+    "maxActiveMenu": 8,
+    "souvenirWasteShare": 0.2
+  },
+  "souvenirs": [
+    {
+      "id": "keychain",
+      "nameTh": "พวงกุญแจสัตว์",
+      "price": 250,
+      "cost": 90,
+      "appeal": 10,
+      "tags": [],
+      "seasons": [],
+      "unlockReputation": 5
+    },
+    {
+      "id": "hand-towel",
+      "nameTh": "ผ้าเช็ดมือเทะนุงุอิ",
+      "price": 380,
+      "cost": 150,
+      "appeal": 9,
+      "tags": [],
+      "seasons": [],
+      "unlockReputation": 5
+    },
+    {
+      "id": "seasonal-sweets",
+      "nameTh": "กล่องขนมตามฤดู",
+      "price": 480,
+      "cost": 210,
+      "appeal": 9,
+      "tags": [ "seasonalSweet" ],
+      "seasons": [],
+      "unlockReputation": 5
+    },
+    {
+      "id": "tea-cup",
+      "nameTh": "ถ้วยชาเครื่องปั้น",
+      "price": 750,
+      "cost": 320,
+      "appeal": 6,
+      "tags": [ "pottery" ],
+      "seasons": [],
+      "unlockReputation": 10
+    },
+    {
+      "id": "furoshiki",
+      "nameTh": "ผ้าห่อของฟุโรชิกิ",
+      "price": 620,
+      "cost": 260,
+      "appeal": 6,
+      "tags": [],
+      "seasons": [],
+      "unlockReputation": 20
+    },
+    {
+      "id": "vase",
+      "nameTh": "แจกันเครื่องปั้นใบเล็ก",
+      "price": 1300,
+      "cost": 560,
+      "appeal": 3,
+      "tags": [ "pottery" ],
+      "seasons": [],
+      "unlockReputation": 40
+    }
+  ],
+  "save": { "storageKey": "ryokan-animals.save.v1", "backupKey": "ryokan-animals.save.v1.bak", "autosaveRealSeconds": 30 },
+  "balanceScenario": {
+    "notes": "แผนผู้เล่นตัวอย่างสำหรับ tools/spec.mjs เท่านั้น เกมจริงไม่ใช้ ซื้อตามลำดับเมื่อเงินเหลือเกิน reserveCash และชื่อเสียงถึง",
+    "days": 42,
+    "reserveCash": 4000,
+    "maxStepsPerDay": 2,
+    "assumedCondition": 90,
+    "assumedCleanliness": 85,
+    "assumedFreshness": 90,
+    "primaryLikeMetShare": 0.4,
+    "secondaryLikeMetShare": 0.4,
+    "sampleReportDays": [ 1, 2, 3, 4, 7, 10, 14, 21, 28, 35, 42 ],
+    "realism": {
+      "runs": 300,
+      "seed": 20261230,
+      "maxLoanShare": 0.1,
+      "maxDayOneLoss": 2000,
+      "positiveDays": [ 4, 7 ]
+    },
+    "steps": [
+      {
+        "room": "guest-room",
+        "slots": 1,
+        "hire": []
+      },
+      {
+        "room": "guest-room",
+        "slots": 1,
+        "hire": []
+      },
+      {
+        "room": "souvenir-shop",
+        "slots": 1,
+        "hire": [ "tanuki" ]
+      },
+      {
+        "room": "courtyard",
+        "slots": 1,
+        "hire": []
+      },
+      {
+        "room": "guest-room",
+        "slots": 1,
+        "hire": []
+      },
+      {
+        "room": "stairs",
+        "slots": 1,
+        "hire": []
+      },
+      {
+        "room": "kitchen",
+        "slots": 1,
+        "hire": [ "macaque" ]
+      },
+      {
+        "room": "guest-room",
+        "slots": 1,
+        "hire": [ "rabbit" ]
+      },
+      {
+        "room": "tea-room",
+        "slots": 1,
+        "hire": [ "crane" ]
+      },
+      {
+        "room": "restaurant",
+        "slots": 1,
+        "hire": []
+      },
+      {
+        "room": "onsen",
+        "slots": 1,
+        "hire": [ "otter" ]
+      },
+      {
+        "room": "guest-room",
+        "slots": 2,
+        "hire": []
+      },
+      {
+        "room": "laundry",
+        "slots": 1,
+        "hire": []
+      },
+      {
+        "room": "yukata-rental",
+        "slots": 1,
+        "hire": [ "hedgehog" ]
+      },
+      {
+        "room": "reception",
+        "slots": 1,
+        "hire": [ "shiba" ]
+      },
+      {
+        "room": "workshop",
+        "slots": 1,
+        "hire": [ "bear" ]
+      },
+      {
+        "room": "guest-room",
+        "slots": 3,
+        "hire": []
+      },
+      {
+        "room": "courtyard",
+        "slots": 1,
+        "hire": [ "sika-deer" ]
+      },
+      {
+        "room": "massage",
+        "slots": 1,
+        "hire": [ "goat" ]
+      },
+      {
+        "room": "restaurant",
+        "slots": 1,
+        "hire": [ "fox" ]
+      },
+      {
+        "room": "kitchen",
+        "slots": 1,
+        "hire": [ "panda" ]
+      },
+      {
+        "room": "stairs",
+        "slots": 1,
+        "hire": []
+      },
+      {
+        "room": "guest-room",
+        "slots": 3,
+        "hire": [ "rabbit" ]
+      },
+      {
+        "room": "onsen",
+        "slots": 1,
+        "hire": []
+      }
+    ]
+  }
+}

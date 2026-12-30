@@ -1,0 +1,581 @@
+{
+  "schemaVersion": 1,
+  "notes": "ตัวเลขเริ่มต้นเพื่อทดสอบ ต้องจูนทีหลัง; id ตรงกับชื่อไฟล์สไปรต์ {id}-staff.png และ {id}-guest.png",
+  "imageSet": "placeholder",
+  "spritePath": "design/{set}/animals/{id}-{outfit}.png",
+  "skillLabelsTh": {
+    "checkIn": "ต้อนรับและเช็กอิน",
+    "luggage": "รับฝากกระเป๋า",
+    "roomDelivery": "ส่งของตามห้อง",
+    "serving": "เสิร์ฟอาหาร",
+    "cooking": "ทำอาหาร",
+    "ingredientPrep": "เตรียมวัตถุดิบ",
+    "housekeeping": "จัดห้องและเปลี่ยนผ้า",
+    "laundryFolding": "พับและจัดเก็บผ้า",
+    "onsenCare": "ดูแลบ่อออนเซ็น",
+    "towelCare": "จัดผ้าเช็ดตัวและจุดล้างตัว",
+    "souvenirAdvice": "แนะนำของฝาก",
+    "stockWrapping": "จัดชั้นและห่อของ",
+    "teaCeremony": "ชงชาและสาธิตพิธีชา",
+    "gardening": "ดูแลสวน",
+    "massage": "ดูแลห้องนวด",
+    "repair": "ซ่อมบำรุง",
+    "yukataFitting": "เลือกและวัดชุดยูกาตะ"
+  },
+  "skillLevels": {
+    "start": { "primary": 3, "secondary": 2, "other": 1 },
+    "cap": { "primary": 5, "secondary": 4, "other": 3 },
+    "speedMultiplierByLevel": [ 0.7, 0.85, 1, 1.15, 1.3 ],
+    "qualityByLevel": [ 40, 55, 70, 82, 94 ],
+    "xpPerWorkHour": 1,
+    "xpToNextLevel": [ 40, 80, 140, 220 ]
+  },
+  "animals": [
+    {
+      "id": "calico-cat",
+      "nameTh": "แมวสามสี",
+      "heightPercent": 95,
+      "spriteHeightPx": 190,
+      "personalityTh": "สุขุม ช่างสังเกต",
+      "minReputation": 0,
+      "staff": {
+        "trait": {
+          "nameTh": "ช่างสังเกต",
+          "effects": { "serviceScore": 6 }
+        },
+        "primarySkill": "checkIn",
+        "secondarySkills": [ "yukataFitting", "serving" ],
+        "wagePerDay": 720,
+        "fatiguePerWorkHour": 3.9,
+        "recoveryPerSleepHour": 12,
+        "walkSpeedMultiplier": 1
+      },
+      "guest": {
+        "spawnWeight": 10,
+        "patienceMultiplier": 1,
+        "favoriteSeasons": [],
+        "primaryLike": {
+          "labelTh": "ห้องเงียบ",
+          "check": { "type": "quietRoom" }
+        },
+        "secondaryLike": {
+          "labelTh": "สวนให้นั่งมอง",
+          "check": { "type": "facilityUsed", "room": "courtyard" }
+        }
+      }
+    },
+    {
+      "id": "fox",
+      "nameTh": "จิ้งจอก",
+      "heightPercent": 100,
+      "spriteHeightPx": 200,
+      "personalityTh": "คุยเก่ง คล่องตัว",
+      "minReputation": 0,
+      "staff": {
+        "trait": {
+          "nameTh": "คุยเก่ง",
+          "effects": { "patienceGain": 6 }
+        },
+        "primarySkill": "serving",
+        "secondarySkills": [ "souvenirAdvice", "checkIn" ],
+        "wagePerDay": 740,
+        "fatiguePerWorkHour": 4.2,
+        "recoveryPerSleepHour": 12,
+        "walkSpeedMultiplier": 1.1
+      },
+      "guest": {
+        "spawnWeight": 10,
+        "patienceMultiplier": 1.05,
+        "favoriteSeasons": [ "autumn" ],
+        "primaryLike": {
+          "labelTh": "ชุดอาหารตามฤดู",
+          "check": { "type": "consumedTag", "tag": "seasonalMeal" }
+        },
+        "secondaryLike": {
+          "labelTh": "ชุดยูกาตะ",
+          "check": { "type": "facilityUsed", "room": "yukata-rental" }
+        }
+      }
+    },
+    {
+      "id": "rabbit",
+      "nameTh": "กระต่าย",
+      "heightPercent": 90,
+      "spriteHeightPx": 180,
+      "personalityTh": "ว่องไว ใส่ใจรายละเอียด",
+      "minReputation": 0,
+      "staff": {
+        "trait": {
+          "nameTh": "มือไว",
+          "effects": { "speed": 0.1 }
+        },
+        "primarySkill": "housekeeping",
+        "secondarySkills": [ "laundryFolding", "roomDelivery" ],
+        "wagePerDay": 680,
+        "fatiguePerWorkHour": 4.6,
+        "recoveryPerSleepHour": 13,
+        "walkSpeedMultiplier": 1.15
+      },
+      "guest": {
+        "spawnWeight": 10,
+        "patienceMultiplier": 1.05,
+        "favoriteSeasons": [ "spring" ],
+        "primaryLike": {
+          "labelTh": "ห้องสะอาด",
+          "check": { "type": "cleanlinessAtLeast", "room": "guest-room", "value": 90 }
+        },
+        "secondaryLike": {
+          "labelTh": "บ่อสะอาด",
+          "check": { "type": "cleanlinessAtLeast", "room": "onsen", "value": 90 }
+        }
+      }
+    },
+    {
+      "id": "panda",
+      "nameTh": "แพนด้า",
+      "heightPercent": 105,
+      "spriteHeightPx": 210,
+      "personalityTh": "ใจเย็น พิถีพิถัน",
+      "minReputation": 0,
+      "staff": {
+        "trait": {
+          "nameTh": "พิถีพิถัน",
+          "effects": { "quality": 6, "speed": -0.1 }
+        },
+        "primarySkill": "cooking",
+        "secondarySkills": [ "teaCeremony", "ingredientPrep" ],
+        "wagePerDay": 860,
+        "fatiguePerWorkHour": 3.9,
+        "recoveryPerSleepHour": 11,
+        "walkSpeedMultiplier": 0.85
+      },
+      "guest": {
+        "spawnWeight": 8,
+        "patienceMultiplier": 0.85,
+        "favoriteSeasons": [ "winter" ],
+        "primaryLike": {
+          "labelTh": "ชาร้อน",
+          "check": { "type": "consumedTag", "tag": "hotTea" }
+        },
+        "secondaryLike": {
+          "labelTh": "ร้านอาหารสะอาด",
+          "check": { "type": "cleanlinessAtLeast", "room": "restaurant", "value": 85 }
+        }
+      }
+    },
+    {
+      "id": "bear",
+      "nameTh": "หมี",
+      "heightPercent": 110,
+      "spriteHeightPx": 220,
+      "personalityTh": "อดทน ชอบจัดของ",
+      "minReputation": 0,
+      "staff": {
+        "trait": {
+          "nameTh": "จัดเครื่องมือเป็นระเบียบ",
+          "effects": { "wasteRate": -0.1 }
+        },
+        "primarySkill": "repair",
+        "secondarySkills": [ "luggage", "stockWrapping" ],
+        "wagePerDay": 800,
+        "fatiguePerWorkHour": 3.2,
+        "recoveryPerSleepHour": 11,
+        "walkSpeedMultiplier": 0.9
+      },
+      "guest": {
+        "spawnWeight": 7,
+        "patienceMultiplier": 0.85,
+        "favoriteSeasons": [ "autumn" ],
+        "primaryLike": {
+          "labelTh": "ฟูกนุ่ม",
+          "check": { "type": "housekeepingQualityAtLeast", "value": 70 }
+        },
+        "secondaryLike": {
+          "labelTh": "บ่อกว้าง",
+          "check": { "type": "facilitySizeAtLeast", "room": "onsen", "size": 2 }
+        }
+      }
+    },
+    {
+      "id": "otter",
+      "nameTh": "นาก",
+      "heightPercent": 90,
+      "spriteHeightPx": 180,
+      "personalityTh": "ร่าเริง รักน้ำ",
+      "minReputation": 0,
+      "staff": {
+        "trait": {
+          "nameTh": "ร่าเริง",
+          "effects": { "patienceGain": 4 }
+        },
+        "primarySkill": "onsenCare",
+        "secondarySkills": [ "towelCare", "ingredientPrep" ],
+        "wagePerDay": 730,
+        "fatiguePerWorkHour": 4.2,
+        "recoveryPerSleepHour": 13,
+        "walkSpeedMultiplier": 1.05
+      },
+      "guest": {
+        "spawnWeight": 10,
+        "patienceMultiplier": 1,
+        "favoriteSeasons": [ "summer" ],
+        "primaryLike": {
+          "labelTh": "บ่อน้ำอุ่นและสะอาด",
+          "check": { "type": "cleanlinessAtLeast", "room": "onsen", "value": 85 }
+        },
+        "secondaryLike": {
+          "labelTh": "สวนมีบ่อน้ำ",
+          "check": { "type": "facilitySizeAtLeast", "room": "courtyard", "size": 2 }
+        }
+      }
+    },
+    {
+      "id": "tanuki",
+      "nameTh": "ทานูกิ",
+      "heightPercent": 98,
+      "spriteHeightPx": 196,
+      "personalityTh": "เป็นกันเอง ชอบเล่าเรื่อง",
+      "minReputation": 5,
+      "staff": {
+        "trait": {
+          "nameTh": "นักเล่าเรื่อง",
+          "effects": { "sales": 0.15, "speed": -0.05 }
+        },
+        "primarySkill": "souvenirAdvice",
+        "secondarySkills": [ "serving", "cooking" ],
+        "wagePerDay": 720,
+        "fatiguePerWorkHour": 3.9,
+        "recoveryPerSleepHour": 12,
+        "walkSpeedMultiplier": 0.95
+      },
+      "guest": {
+        "spawnWeight": 9,
+        "patienceMultiplier": 0.9,
+        "favoriteSeasons": [ "autumn" ],
+        "primaryLike": {
+          "labelTh": "ขนมตามฤดู",
+          "check": { "type": "consumedTag", "tag": "seasonalSweet" }
+        },
+        "secondaryLike": {
+          "labelTh": "ซื้อของฝาก",
+          "check": { "type": "facilityUsed", "room": "souvenir-shop" }
+        }
+      }
+    },
+    {
+      "id": "red-panda",
+      "nameTh": "แพนด้าแดง",
+      "heightPercent": 96,
+      "spriteHeightPx": 192,
+      "personalityTh": "ละเอียด รักความเรียบร้อย",
+      "minReputation": 10,
+      "staff": {
+        "trait": {
+          "nameTh": "เรียบร้อย",
+          "effects": { "quality": 4, "wasteRate": -0.2 }
+        },
+        "primarySkill": "stockWrapping",
+        "secondarySkills": [ "yukataFitting", "housekeeping" ],
+        "wagePerDay": 700,
+        "fatiguePerWorkHour": 3.9,
+        "recoveryPerSleepHour": 12,
+        "walkSpeedMultiplier": 1
+      },
+      "guest": {
+        "spawnWeight": 8,
+        "patienceMultiplier": 1,
+        "favoriteSeasons": [ "winter" ],
+        "primaryLike": {
+          "labelTh": "เครื่องปั้นดินเผา",
+          "check": { "type": "consumedTag", "tag": "pottery" }
+        },
+        "secondaryLike": {
+          "labelTh": "ห้องสะอาด",
+          "check": { "type": "cleanlinessAtLeast", "room": "guest-room", "value": 90 }
+        }
+      }
+    },
+    {
+      "id": "shiba",
+      "nameTh": "ชิบะอินุ",
+      "heightPercent": 101,
+      "spriteHeightPx": 202,
+      "personalityTh": "กระตือรือร้น ชอบช่วยเหลือ",
+      "minReputation": 5,
+      "staff": {
+        "trait": {
+          "nameTh": "เรียนรู้ไว",
+          "effects": { "xpRate": 0.2 }
+        },
+        "primarySkill": "luggage",
+        "secondarySkills": [ "checkIn", "roomDelivery" ],
+        "wagePerDay": 700,
+        "fatiguePerWorkHour": 4.2,
+        "recoveryPerSleepHour": 13,
+        "walkSpeedMultiplier": 1.1
+      },
+      "guest": {
+        "spawnWeight": 9,
+        "patienceMultiplier": 0.95,
+        "favoriteSeasons": [ "spring" ],
+        "primaryLike": {
+          "labelTh": "มุมพักริมหน้าต่าง",
+          "check": { "type": "facilitySizeAtLeast", "room": "guest-room", "size": 3 }
+        },
+        "secondaryLike": {
+          "labelTh": "เดินเล่นในสวน",
+          "check": { "type": "facilityUsed", "room": "courtyard" }
+        }
+      }
+    },
+    {
+      "id": "macaque",
+      "nameTh": "ลิงญี่ปุ่น",
+      "heightPercent": 97,
+      "spriteHeightPx": 194,
+      "personalityTh": "ช่างลอง คล่องมือ",
+      "minReputation": 10,
+      "staff": {
+        "trait": {
+          "nameTh": "ช่างลอง",
+          "effects": { "speed": 0.1, "quality": -3, "xpRate": 0.1 }
+        },
+        "primarySkill": "ingredientPrep",
+        "secondarySkills": [ "cooking", "repair" ],
+        "wagePerDay": 710,
+        "fatiguePerWorkHour": 4.2,
+        "recoveryPerSleepHour": 12,
+        "walkSpeedMultiplier": 1.05
+      },
+      "guest": {
+        "spawnWeight": 9,
+        "patienceMultiplier": 1.1,
+        "favoriteSeasons": [ "winter" ],
+        "primaryLike": {
+          "labelTh": "แช่ออนเซ็น (ครบสองรอบ)",
+          "check": { "type": "facilityUsed", "room": "onsen", "minVisits": 2 }
+        },
+        "secondaryLike": {
+          "labelTh": "ชุดอาหารตามฤดู",
+          "check": { "type": "consumedTag", "tag": "seasonalMeal" }
+        }
+      }
+    },
+    {
+      "id": "sika-deer",
+      "nameTh": "กวางซิก้า",
+      "heightPercent": 110,
+      "spriteHeightPx": 220,
+      "personalityTh": "อ่อนโยน รักต้นไม้",
+      "minReputation": 10,
+      "staff": {
+        "trait": {
+          "nameTh": "อ่อนโยน",
+          "effects": { "patienceGain": 4 }
+        },
+        "primarySkill": "gardening",
+        "secondarySkills": [ "serving", "teaCeremony" ],
+        "wagePerDay": 720,
+        "fatiguePerWorkHour": 3.5,
+        "recoveryPerSleepHour": 13,
+        "walkSpeedMultiplier": 1
+      },
+      "guest": {
+        "spawnWeight": 8,
+        "patienceMultiplier": 0.85,
+        "favoriteSeasons": [ "autumn" ],
+        "primaryLike": {
+          "labelTh": "วิวใบไม้เปลี่ยนสี",
+          "check": {
+            "type": "all",
+            "checks": [
+              { "type": "season", "season": "autumn" },
+              {
+                "type": "any",
+                "checks": [
+                  { "type": "facilitySizeAtLeast", "room": "guest-room", "size": 3 },
+                  { "type": "facilitySizeAtLeast", "room": "courtyard", "size": 3 }
+                ]
+              }
+            ]
+          }
+        },
+        "secondaryLike": {
+          "labelTh": "สวนสงบ",
+          "check": { "type": "facilityUsed", "room": "courtyard" }
+        }
+      }
+    },
+    {
+      "id": "hedgehog",
+      "nameTh": "เม่น",
+      "heightPercent": 90,
+      "spriteHeightPx": 180,
+      "personalityTh": "ขี้อาย ตั้งใจทำงาน",
+      "minReputation": 15,
+      "staff": {
+        "trait": {
+          "nameTh": "ตั้งใจ",
+          "effects": { "quality": 5, "patienceGain": -2 }
+        },
+        "primarySkill": "laundryFolding",
+        "secondarySkills": [ "stockWrapping", "yukataFitting" ],
+        "wagePerDay": 660,
+        "fatiguePerWorkHour": 3.9,
+        "recoveryPerSleepHour": 12,
+        "walkSpeedMultiplier": 0.9
+      },
+      "guest": {
+        "spawnWeight": 7,
+        "patienceMultiplier": 0.95,
+        "favoriteSeasons": [ "spring" ],
+        "primaryLike": {
+          "labelTh": "มุมชาส่วนตัว",
+          "check": { "type": "occupancyAtMost", "room": "tea-room", "value": 2 }
+        },
+        "secondaryLike": {
+          "labelTh": "ห้องเงียบ",
+          "check": { "type": "quietRoom" }
+        }
+      }
+    },
+    {
+      "id": "flying-squirrel",
+      "nameTh": "กระรอกบินญี่ปุ่น",
+      "heightPercent": 91,
+      "spriteHeightPx": 182,
+      "personalityTh": "อยากรู้อยากเห็น ว่องไว",
+      "minReputation": 15,
+      "staff": {
+        "trait": {
+          "nameTh": "ว่องไว",
+          "effects": { "speed": 0.08 }
+        },
+        "primarySkill": "roomDelivery",
+        "secondarySkills": [ "housekeeping", "luggage" ],
+        "wagePerDay": 690,
+        "fatiguePerWorkHour": 4.8,
+        "recoveryPerSleepHour": 14,
+        "walkSpeedMultiplier": 1.25
+      },
+      "guest": {
+        "spawnWeight": 7,
+        "patienceMultiplier": 1.1,
+        "favoriteSeasons": [ "winter" ],
+        "primaryLike": {
+          "labelTh": "ห้องชั้นบน",
+          "check": { "type": "guestRoomFloorAtLeast", "floor": 3 }
+        },
+        "secondaryLike": {
+          "labelTh": "ขนมตามฤดู",
+          "check": { "type": "consumedTag", "tag": "seasonalSweet" }
+        }
+      }
+    },
+    {
+      "id": "crane",
+      "nameTh": "นกกระเรียนญี่ปุ่น",
+      "heightPercent": 109,
+      "spriteHeightPx": 218,
+      "personalityTh": "สุภาพ มีสมาธิ",
+      "minReputation": 15,
+      "staff": {
+        "trait": {
+          "nameTh": "สมาธิดี",
+          "effects": { "quality": 7, "speed": -0.1 }
+        },
+        "primarySkill": "teaCeremony",
+        "secondarySkills": [ "gardening", "checkIn" ],
+        "wagePerDay": 840,
+        "fatiguePerWorkHour": 3.5,
+        "recoveryPerSleepHour": 11,
+        "walkSpeedMultiplier": 0.95
+      },
+      "guest": {
+        "spawnWeight": 6,
+        "patienceMultiplier": 0.9,
+        "favoriteSeasons": [ "winter" ],
+        "primaryLike": {
+          "labelTh": "สวนสงบ",
+          "check": { "type": "occupancyAtMost", "room": "courtyard", "value": 4 }
+        },
+        "secondaryLike": {
+          "labelTh": "ชาร้อน",
+          "check": { "type": "consumedTag", "tag": "hotTea" }
+        }
+      }
+    },
+    {
+      "id": "harbor-seal",
+      "nameTh": "แมวน้ำลายจุด",
+      "heightPercent": 94,
+      "spriteHeightPx": 188,
+      "personalityTh": "สบาย ๆ เข้ากับคนง่าย",
+      "minReputation": 20,
+      "staff": {
+        "trait": {
+          "nameTh": "สบาย ๆ",
+          "effects": { "patienceGain": 3, "speed": -0.05 }
+        },
+        "primarySkill": "towelCare",
+        "secondarySkills": [ "onsenCare", "massage" ],
+        "wagePerDay": 680,
+        "fatiguePerWorkHour": 3.5,
+        "recoveryPerSleepHour": 12,
+        "walkSpeedMultiplier": 0.8
+      },
+      "guest": {
+        "spawnWeight": 7,
+        "patienceMultiplier": 0.8,
+        "favoriteSeasons": [ "summer" ],
+        "primaryLike": {
+          "labelTh": "บ่อกว้าง",
+          "check": { "type": "facilitySizeAtLeast", "room": "onsen", "size": 2 }
+        },
+        "secondaryLike": {
+          "labelTh": "นวดผ่อนคลาย",
+          "check": { "type": "facilityUsed", "room": "massage" }
+        }
+      }
+    },
+    {
+      "id": "goat",
+      "nameTh": "แพะญี่ปุ่น",
+      "heightPercent": 104,
+      "spriteHeightPx": 208,
+      "personalityTh": "หนักแน่น มือเบา",
+      "minReputation": 30,
+      "staff": {
+        "trait": {
+          "nameTh": "มือเบา",
+          "effects": { "quality": 4 }
+        },
+        "primarySkill": "massage",
+        "secondarySkills": [ "gardening", "repair" ],
+        "wagePerDay": 850,
+        "fatiguePerWorkHour": 3.5,
+        "recoveryPerSleepHour": 11,
+        "walkSpeedMultiplier": 0.95
+      },
+      "guest": {
+        "spawnWeight": 6,
+        "patienceMultiplier": 0.9,
+        "favoriteSeasons": [ "spring" ],
+        "primaryLike": {
+          "labelTh": "ฟูกกับชาสมุนไพร",
+          "check": {
+            "type": "all",
+            "checks": [
+              { "type": "housekeepingQualityAtLeast", "value": 70 },
+              { "type": "consumedTag", "tag": "herbalTea" }
+            ]
+          }
+        },
+        "secondaryLike": {
+          "labelTh": "นวดผ่อนคลาย",
+          "check": { "type": "facilityUsed", "room": "massage" }
+        }
+      }
+    }
+  ]
+}

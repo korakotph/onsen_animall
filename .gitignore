@@ -1,0 +1,9 @@
+# ชุดภาพเก่าและไฟล์ชั่วคราว (เก็บไว้ในเครื่อง ไม่อัพขึ้น git)
+screenshots-v3/
+design/*.zip
+design/expansion-v[2-9]/
+design/expansion-v1[0-3]/
+design/expansion-v16*/
+design/expansion-v17/
+node_modules/
+*.log
