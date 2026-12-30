@@ -4,6 +4,8 @@
   const C = Ryokan.config;
   const { economy: E, rooms: RD, animals: AD, menus: MN } = Ryokan.data;
   const { ROOM, ANIMAL, SEG, DISH, GOOD, ING } = Ryokan.Sim;
+  const SHORT = window.matchMedia('(max-height: 480px)'); // สองค่านี้ตรงกับ style.css
+  const NARROW = window.matchMedia('(max-width: 700px)');
   const $ = (id) => document.getElementById(id);
   const num = (x) => Math.round(x).toLocaleString('en-US');
   const yen = Ryokan.yen = (x) => (x < 0 ? '−' : '') + '¥' + num(Math.abs(x));
@@ -297,11 +299,12 @@
       if (!box.hidden && (this.holding || (focus && focus.tagName === 'SELECT' && box.contains(focus)))) return; // อย่าเปลี่ยนใต้นิ้วผู้เล่น
       const { title, sub, tabs, body } = this[o.kind](o.ref);
       const alert = alerts.find((a) => a.menu === o.kind), tab = this.tabs[o.kind];
-      const html = `<header><h2>${title}</h2><button data-act="close" data-id="" aria-label="ปิดแผง" title="ปิด">${img('close')}</button></header>`
-        + (sub ? `<small class="sub">${sub}</small>` : '')
-        + (alert ? `<div class="alert">${esc(alert.text)}</div>` : '')
-        + (tabs ? `<div class="tabs">${tabs.map(([id, label]) => btn('tab', id, label, { pressed: id === tab })).join('')}</div>` : '')
-        + `<div class="body">${body}</div>`;
+      const close = `<button data-act="close" data-id="" aria-label="ปิดแผง" title="ปิด">${img('close')}</button>`;
+      const info = (sub ? `<small class="sub">${sub}</small>` : '') + (alert ? `<div class="alert">${esc(alert.text)}</div>` : '');
+      const tabRow = tabs ? `<div class="tabs">${tabs.map(([id, label]) => btn('tab', id, label, { pressed: id === tab })).join('')}</div>` : '';
+      // มือถือ: แถบเตือนเลื่อนไปกับรายการ จอเตี้ยให้แท็บอยู่แทนชื่อแผงด้วย (ปุ่มเมนูล่างบอกอยู่แล้วว่าเปิดเมนูไหน)
+      const low = SHORT.matches && tabs, small = SHORT.matches || NARROW.matches;
+      const html = `<header>${low ? tabRow : `<h2>${title}</h2>`}${close}</header>${small ? '' : info}${low ? '' : tabRow}<div class="body">${small ? info : ''}${body}</div>`;
       const page = o.kind + (tab || '') + (o.ref ? o.ref.id : '') + JSON.stringify(this.views[o.kind + '.' + tab] || '');
       if (html === this.html && page === this.page) return;
       const old = box.querySelector('.body'), scroll = old && page === this.page ? old.scrollTop : 0;

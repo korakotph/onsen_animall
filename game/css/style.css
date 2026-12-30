@@ -58,6 +58,7 @@ select { padding: 0 8px; max-width: 100%; }
 #panel .tabs button { flex: 1 0 auto; }
 #panel .body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; scrollbar-width: thin; touch-action: pan-y; }
 #panel .body > * { flex: none; }
+#panel .body > .sub { padding: 0 4px; } #panel .body > .alert { margin: 0; }
 #panel h3 { margin: 6px 4px 0; font-size: 17px; }
 .empty { padding: 18px; text-align: center; color: var(--soft); }
 
@@ -75,6 +76,7 @@ select { padding: 0 8px; max-width: 100%; }
 .row.views { margin-top: 0; flex-wrap: nowrap; }
 .row.views > select { flex: 1 1 0; }
 .edit { margin-top: 8px; padding-top: 2px; border-top: 1.5px solid var(--line); }
+.edit { scroll-margin-bottom: 8px; }
 .stepper b { min-width: 118px; text-align: center; font-variant-numeric: tabular-nums; }
 .meters { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin-top: 4px; }
 .meter small { display: flex; justify-content: space-between; }
@@ -112,6 +114,7 @@ select { padding: 0 8px; max-width: 100%; }
   #nav { left: var(--edge); right: var(--edge); transform: none; padding: 0 6px; }
   #nav button { flex: 1; min-width: 0; height: 60px; flex-direction: column; gap: 0; padding: 0; line-height: 1.2; }
   #panel { left: var(--edge); width: auto; top: auto; height: min(52vh, 460px); }
+  #panel header { padding-bottom: 8px; }
   #toolbar { left: var(--edge); right: var(--edge); transform: none; width: auto; }
   #tool-text { flex: 1; }
   body.tooling #panel, body.tooling #floors, body.tooling #summary { display: none; }
@@ -124,7 +127,9 @@ select { padding: 0 8px; max-width: 100%; }
   #topbar { gap: 8px 10px; } #open-settings { margin-left: -4px; }
   #nav button { height: 44px; }
   #panel { top: calc(var(--top) + var(--bar) + 4px); bottom: calc(var(--bottom) + var(--navh) + 4px); }
-  #panel header { padding-top: 4px; } #panel h2 { font-size: 20px; }
+  #panel { width: min(480px, 56vw); }
+  #panel header { padding: 4px 8px 4px 12px; } #panel h2 { font-size: 20px; }
+  #panel header .tabs { flex: 1; min-width: 0; padding: 0; }
   #floors { flex-direction: row; }
   body.tooling #panel, body.tooling #floors, body.tooling #summary { display: none; }
 }

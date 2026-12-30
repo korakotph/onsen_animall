@@ -68,11 +68,14 @@ try {
 
     check('มีความเร็วแค่ 0, 1, 2', await ev("[...document.querySelectorAll('#speeds button')].map(b=>b.dataset.id).join()") === '0,1,2');
     check('1 วัน = 6 นาทีจริงที่ 1×', await ev('1440/Ryokan.config.GAME_MIN_PER_SEC') === 360);
-    const now = `[performance.now(),${S}.minutes]`;
+    // จับเวลาจากตอนนาทีเกมเปลี่ยนถึงตอนเปลี่ยนอีกครั้ง เพราะ minutes เป็นจำนวนเต็ม
+    const pace = (n) => ev(`(async()=>{const s=${S},frame=()=>new Promise(requestAnimationFrame),turn=async(to)=>{while(s.minutes<to)await frame();return [performance.now(),s.minutes]};
+      const a=await turn(s.minutes+1),b=await turn(a[1]+${n});return (b[1]-a[1])/((b[0]-a[0])/1000)})()`);
     for (const s of [0, 1, 2]) {
       await press('speed', s);
-      const m0 = await ev(now); await sleep(1500); const m1 = await ev(now);
-      const v = (m1[1] - m0[1]) / ((m1[0] - m0[0]) / 1000);
+      const m0 = await ev(`${S}.minutes`);
+      let v = 0;
+      if (s) v = await pace(16 * s); else { await sleep(1500); v = await ev(`${S}.minutes`) - m0; }
       check(`ความเร็ว ${s}× = ${s * 4} นาทีเกมต่อวินาที`, Math.abs(v - s * 4) <= s * 0.4, +v.toFixed(2));
     }
     await key('3'); check('ปุ่ม 3 ไม่มีผล', await ev(`${G}.speed`) === 2);
@@ -273,17 +276,20 @@ try {
     check('ปิดสั่งอัตโนมัติรายการเดียว รายการอื่นยังสั่ง', orders.skip && orders.all);
     await press('auto-item', 'rice'); check('ปุ่มสั่งอัตโนมัติรายวัตถุดิบ', await ev(`${S}.autoOrderOff.includes('rice')`));
 
-    // คิวครัว
+    // คิวครัว: จำนวนแขกตอนนี้ขึ้นกับการสุ่ม จึงเติมแขกไปกลับให้ครบสามตัวก่อน
+    await press('speed', 0);
+    await ev(`(()=>{const s=${S},seg=Ryokan.data.economy.segments.find(x=>x.stay==='day').id;while(s.guests.filter(g=>g.st!=='leave').length<3)s.arrive({t:0,seg,size:1,nights:0})})()`);
     await ev(`(()=>{const s=${S},ids=s.guests.filter(g=>g.st!=='leave').slice(0,3);window.__orders=s.guests.map(g=>[g,g.order]);s.rushes=[];s.guests.forEach(g=>g.order=null);ids.forEach(g=>g.order={dish:'udon',left:null,fresh:80})})()`);
     await press('tab', 'queue'); await sleep(600);
     const queued = await ev(`${S}.kitchenQueue().map(g=>g.id)`);
     await shot('kitchen-queue');
+    check('มีแขกพอทดสอบคิวครัว', queued.length === 3, queued);
     if (queued.length > 1) {
       const lastId = queued[queued.length - 1];
       await press('rush', lastId);
       check('ทำก่อน: จานสุดท้ายไปอยู่ต้นคิว', await ev(`${S}.kitchenQueue()[0].id`) === lastId, await toast());
       check('ทำก่อนซ้ำต้องรอ 30 นาทีเกม', /30/.test(await ev(`${S}.rushError(${S}.guests.find(g=>g.id===${queued[0]}))`)) && await ev(`(()=>{const s=${S};s.rushes=[s.minutes-30];const e=s.rushError(s.guests.find(g=>g.id===${queued[0]}));return e===null})()`));
-    } else check('มีแขกพอทดสอบคิวครัว', false, queued);
+    }
     const kq = await ev(`(()=>{const s=${fresh};for(let i=0;i<40*15*60;i++)s.update(1/60);const G=s.guests.filter(g=>g.st!=='leave').slice(0,2);if(G.length<2)return null;s.guests.forEach(g=>g.order=null);G[0].order={dish:'udon',left:5,fresh:80};G[1].order={dish:'udon',left:null,fresh:80};return {cooking:s.rushError(G[0]),first:s.rushError(G[1])}})()`);
     check('จานที่ปรุงอยู่หรืออยู่ต้นคิวแล้วเลื่อนไม่ได้', !!kq?.cooking && !!kq?.first, kq);
     await ev(`(()=>{for(const [g,o] of window.__orders)g.order=o;delete window.__orders})()`);
@@ -441,6 +447,23 @@ try {
         }
         await touchBtn('close');
       }
+      // ทุกจอ: มีแถบเตือน รายการยังสูงพอ และเปิดตัวแก้แล้วเห็นปุ่มยืนยันทั้งปุ่มโดยไม่ต้องเลื่อนเอง
+      await ev(`(()=>{const s=${S};s.incoming={};for(const k in s.stock)s.stock[k]=[]})()`);
+      await touchBtn('panel', 'food');
+      const seen = (act) => ev(`(()=>{const e=document.querySelector('#panel [data-act="${act}"]').getBoundingClientRect(),b=document.querySelector('#panel .body').getBoundingClientRect();return {ok:e.top>=b.top-.5&&e.bottom<=b.bottom+.5,room:Math.round(b.bottom-e.bottom)}})()`);
+      const edits = {};
+      for (const [tab, id, ok] of [['menu', 'udon', 'price-ok'], ['menu', 'udon', 'price-clear'], ['stock', 'rice', 'order-ok'], ['stock', 'rice', 'order-rush']]) {
+        await touchBtn('tab', tab);
+        if (ok === 'price-clear') await ev(`${S}.setDishPrice('udon',1.1)`);
+        await touchBtn('edit', id);
+        edits[ok] = await seen(ok);
+        await shot(`mobile-${w}-${ok}`);
+      }
+      check(`${w}×${h} เปิดตัวแก้แล้วเห็นปุ่มยืนยันทันที`, Object.values(edits).every((x) => x.ok), edits);
+      await touchBtn('tab', 'menu'); await sleep(600);
+      const area = await ev(`({h:document.querySelector('#panel .body').clientHeight,alert:!!document.querySelector('#panel .alert')})`);
+      await shot(`mobile-${w}-alert`);
+      check(`${w}×${h} มีแถบเตือนแล้วรายการยังสูงอย่างน้อย 180 px`, area.alert && area.h >= 180, area);
       check(`${w}×${h} ปุ่ม ≥ 44 px ห่างกัน ≥ 6 px ไม่ล้นจอ`, !problems.length, problems.slice(0, 8));
     }
   }
