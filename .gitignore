@@ -7,3 +7,4 @@ design/expansion-v16*/
 design/expansion-v17/
 node_modules/
 *.log
+test-shots/

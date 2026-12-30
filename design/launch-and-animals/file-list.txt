@@ -1,0 +1,190 @@
+title-background.png | 1920 x 1080 | RGB | centered cover crop
+title-logo-th.png | 1200 x 400 | RGBA | transparent outside artwork
+preview-title-desktop-mobile.png | 1282 x 558 | desktop / mobile centered crop
+preview-fox-sleep.png | 384 x 224 | sample futon placement at 60%
+preview-animal-walk-frames.png | 1530 x 875 | stand, walk 01, walk 02
+animals/fox-sleep.png | 256 x 256 | RGBA | baseline anchor (128,240)
+animals/calico-cat-staff.png | 256 x 256 | silhouette 190 px | at 60%: 114 px
+animals/calico-cat-staff-walk-right-01.png | 256 x 256 | silhouette 190 px | at 60%: 114 px
+animals/calico-cat-staff-walk-right-02.png | 256 x 256 | silhouette 190 px | at 60%: 114 px
+animals/rabbit-staff.png | 256 x 256 | silhouette 180 px | at 60%: 108 px
+animals/rabbit-staff-walk-right-01.png | 256 x 256 | silhouette 180 px | at 60%: 108 px
+animals/rabbit-staff-walk-right-02.png | 256 x 256 | silhouette 180 px | at 60%: 108 px
+animals/panda-staff.png | 256 x 256 | silhouette 210 px | at 60%: 126 px
+animals/panda-staff-walk-right-01.png | 256 x 256 | silhouette 210 px | at 60%: 126 px
+animals/panda-staff-walk-right-02.png | 256 x 256 | silhouette 210 px | at 60%: 126 px
+animals/bear-staff.png | 256 x 256 | silhouette 220 px | at 60%: 132 px
+animals/bear-staff-walk-right-01.png | 256 x 256 | silhouette 220 px | at 60%: 132 px
+animals/bear-staff-walk-right-02.png | 256 x 256 | silhouette 220 px | at 60%: 132 px
+animals/otter-staff.png | 256 x 256 | silhouette 180 px | at 60%: 108 px
+animals/otter-staff-walk-right-01.png | 256 x 256 | silhouette 180 px | at 60%: 108 px
+animals/otter-staff-walk-right-02.png | 256 x 256 | silhouette 180 px | at 60%: 108 px
+animals/tanuki-staff.png | 256 x 256 | silhouette 196 px | at 60%: 117.6 px
+animals/tanuki-staff-walk-right-01.png | 256 x 256 | silhouette 196 px | at 60%: 117.6 px
+animals/tanuki-staff-walk-right-02.png | 256 x 256 | silhouette 196 px | at 60%: 117.6 px
+animals/red-panda-staff.png | 256 x 256 | silhouette 192 px | at 60%: 115.2 px
+animals/red-panda-staff-walk-right-01.png | 256 x 256 | silhouette 192 px | at 60%: 115.2 px
+animals/red-panda-staff-walk-right-02.png | 256 x 256 | silhouette 192 px | at 60%: 115.2 px
+animals/shiba-staff.png | 256 x 256 | silhouette 202 px | at 60%: 121.2 px
+animals/shiba-staff-walk-right-01.png | 256 x 256 | silhouette 202 px | at 60%: 121.2 px
+animals/shiba-staff-walk-right-02.png | 256 x 256 | silhouette 202 px | at 60%: 121.2 px
+animals/macaque-staff.png | 256 x 256 | silhouette 194 px | at 60%: 116.4 px
+animals/macaque-staff-walk-right-01.png | 256 x 256 | silhouette 194 px | at 60%: 116.4 px
+animals/macaque-staff-walk-right-02.png | 256 x 256 | silhouette 194 px | at 60%: 116.4 px
+animals/sika-deer-staff.png | 256 x 256 | silhouette 220 px | at 60%: 132 px
+animals/sika-deer-staff-walk-right-01.png | 256 x 256 | silhouette 220 px | at 60%: 132 px
+animals/sika-deer-staff-walk-right-02.png | 256 x 256 | silhouette 220 px | at 60%: 132 px
+animals/hedgehog-staff.png | 256 x 256 | silhouette 180 px | at 60%: 108 px
+animals/hedgehog-staff-walk-right-01.png | 256 x 256 | silhouette 180 px | at 60%: 108 px
+animals/hedgehog-staff-walk-right-02.png | 256 x 256 | silhouette 180 px | at 60%: 108 px
+animals/flying-squirrel-staff.png | 256 x 256 | silhouette 182 px | at 60%: 109.2 px
+animals/flying-squirrel-staff-walk-right-01.png | 256 x 256 | silhouette 182 px | at 60%: 109.2 px
+animals/flying-squirrel-staff-walk-right-02.png | 256 x 256 | silhouette 182 px | at 60%: 109.2 px
+animals/crane-staff.png | 256 x 256 | silhouette 218 px | at 60%: 130.8 px
+animals/crane-staff-walk-right-01.png | 256 x 256 | silhouette 218 px | at 60%: 130.8 px
+animals/crane-staff-walk-right-02.png | 256 x 256 | silhouette 218 px | at 60%: 130.8 px
+animals/harbor-seal-staff.png | 256 x 256 | silhouette 188 px | at 60%: 112.8 px
+animals/harbor-seal-staff-walk-right-01.png | 256 x 256 | silhouette 188 px | at 60%: 112.8 px
+animals/harbor-seal-staff-walk-right-02.png | 256 x 256 | silhouette 188 px | at 60%: 112.8 px
+animals/goat-staff.png | 256 x 256 | silhouette 208 px | at 60%: 124.8 px
+animals/goat-staff-walk-right-01.png | 256 x 256 | silhouette 208 px | at 60%: 124.8 px
+animals/goat-staff-walk-right-02.png | 256 x 256 | silhouette 208 px | at 60%: 124.8 px
+title-background-portrait.png | 1080 x 1920 | RGB
+preview-title-portrait.png | 540 x 960 | sample logo and button placement
+preview-animal-sleep.png | 1300 x 712 | sleep sprites on futon
+preview-animal-guests.png | 1530 x 875 | guest stand, walk1, walk2
+animals/calico-cat-sleep.png | 256 x 256 | RGBA | anchor (128,240)
+animals/calico-cat-guest-stand.png | 256 x 256 | RGBA | anchor (128,240) | 190 px
+animals/calico-cat-guest-walk1.png | 256 x 256 | RGBA | anchor (128,240) | 190 px
+animals/calico-cat-guest-walk2.png | 256 x 256 | RGBA | anchor (128,240) | 190 px
+animals/rabbit-sleep.png | 256 x 256 | RGBA | anchor (128,240)
+animals/rabbit-guest-stand.png | 256 x 256 | RGBA | anchor (128,240) | 180 px
+animals/rabbit-guest-walk1.png | 256 x 256 | RGBA | anchor (128,240) | 180 px
+animals/rabbit-guest-walk2.png | 256 x 256 | RGBA | anchor (128,240) | 180 px
+animals/panda-sleep.png | 256 x 256 | RGBA | anchor (128,240)
+animals/panda-guest-stand.png | 256 x 256 | RGBA | anchor (128,240) | 210 px
+animals/panda-guest-walk1.png | 256 x 256 | RGBA | anchor (128,240) | 210 px
+animals/panda-guest-walk2.png | 256 x 256 | RGBA | anchor (128,240) | 210 px
+animals/bear-sleep.png | 256 x 256 | RGBA | anchor (128,240)
+animals/bear-guest-stand.png | 256 x 256 | RGBA | anchor (128,240) | 220 px
+animals/bear-guest-walk1.png | 256 x 256 | RGBA | anchor (128,240) | 220 px
+animals/bear-guest-walk2.png | 256 x 256 | RGBA | anchor (128,240) | 220 px
+animals/otter-sleep.png | 256 x 256 | RGBA | anchor (128,240)
+animals/otter-guest-stand.png | 256 x 256 | RGBA | anchor (128,240) | 180 px
+animals/otter-guest-walk1.png | 256 x 256 | RGBA | anchor (128,240) | 180 px
+animals/otter-guest-walk2.png | 256 x 256 | RGBA | anchor (128,240) | 180 px
+animals/tanuki-sleep.png | 256 x 256 | RGBA | anchor (128,240)
+animals/tanuki-guest-stand.png | 256 x 256 | RGBA | anchor (128,240) | 196 px
+animals/tanuki-guest-walk1.png | 256 x 256 | RGBA | anchor (128,240) | 196 px
+animals/tanuki-guest-walk2.png | 256 x 256 | RGBA | anchor (128,240) | 196 px
+animals/red-panda-sleep.png | 256 x 256 | RGBA | anchor (128,240)
+animals/red-panda-guest-stand.png | 256 x 256 | RGBA | anchor (128,240) | 192 px
+animals/red-panda-guest-walk1.png | 256 x 256 | RGBA | anchor (128,240) | 192 px
+animals/red-panda-guest-walk2.png | 256 x 256 | RGBA | anchor (128,240) | 192 px
+animals/shiba-sleep.png | 256 x 256 | RGBA | anchor (128,240)
+animals/shiba-guest-stand.png | 256 x 256 | RGBA | anchor (128,240) | 202 px
+animals/shiba-guest-walk1.png | 256 x 256 | RGBA | anchor (128,240) | 202 px
+animals/shiba-guest-walk2.png | 256 x 256 | RGBA | anchor (128,240) | 202 px
+animals/macaque-sleep.png | 256 x 256 | RGBA | anchor (128,240)
+animals/macaque-guest-stand.png | 256 x 256 | RGBA | anchor (128,240) | 194 px
+animals/macaque-guest-walk1.png | 256 x 256 | RGBA | anchor (128,240) | 194 px
+animals/macaque-guest-walk2.png | 256 x 256 | RGBA | anchor (128,240) | 194 px
+animals/sika-deer-sleep.png | 256 x 256 | RGBA | anchor (128,240)
+animals/sika-deer-guest-stand.png | 256 x 256 | RGBA | anchor (128,240) | 220 px
+animals/sika-deer-guest-walk1.png | 256 x 256 | RGBA | anchor (128,240) | 220 px
+animals/sika-deer-guest-walk2.png | 256 x 256 | RGBA | anchor (128,240) | 220 px
+animals/hedgehog-sleep.png | 256 x 256 | RGBA | anchor (128,240)
+animals/hedgehog-guest-stand.png | 256 x 256 | RGBA | anchor (128,240) | 180 px
+animals/hedgehog-guest-walk1.png | 256 x 256 | RGBA | anchor (128,240) | 180 px
+animals/hedgehog-guest-walk2.png | 256 x 256 | RGBA | anchor (128,240) | 180 px
+animals/flying-squirrel-sleep.png | 256 x 256 | RGBA | anchor (128,240)
+animals/flying-squirrel-guest-stand.png | 256 x 256 | RGBA | anchor (128,240) | 182 px
+animals/flying-squirrel-guest-walk1.png | 256 x 256 | RGBA | anchor (128,240) | 182 px
+animals/flying-squirrel-guest-walk2.png | 256 x 256 | RGBA | anchor (128,240) | 182 px
+animals/crane-sleep.png | 256 x 256 | RGBA | anchor (128,240)
+animals/crane-guest-stand.png | 256 x 256 | RGBA | anchor (128,240) | 218 px
+animals/crane-guest-walk1.png | 256 x 256 | RGBA | anchor (128,240) | 218 px
+animals/crane-guest-walk2.png | 256 x 256 | RGBA | anchor (128,240) | 218 px
+animals/harbor-seal-sleep.png | 256 x 256 | RGBA | anchor (128,240)
+animals/harbor-seal-guest-stand.png | 256 x 256 | RGBA | anchor (128,240) | 188 px
+animals/harbor-seal-guest-walk1.png | 256 x 256 | RGBA | anchor (128,240) | 188 px
+animals/harbor-seal-guest-walk2.png | 256 x 256 | RGBA | anchor (128,240) | 188 px
+animals/goat-sleep.png | 256 x 256 | RGBA | anchor (128,240)
+animals/goat-guest-stand.png | 256 x 256 | RGBA | anchor (128,240) | 208 px
+animals/goat-guest-walk1.png | 256 x 256 | RGBA | anchor (128,240) | 208 px
+animals/goat-guest-walk2.png | 256 x 256 | RGBA | anchor (128,240) | 208 px
+
+## Fox guest and priority-1 action pilot
+All characters: RGBA PNG 256 x 256, facing right, anchor (128,240).
+Fox standing figure: 200 px, 120 px in game at 0.60 scale.
+Props: RGBA PNG 128 x 128, grip (64,64).
+Priority-1 action pilot: 48 pose frames + 9 shared props.
+Hand slot in engine spec is the starting point for alignment; in-room hand/prop fit has not been verified.
+
+animals/fox-guest-stand.png
+animals/fox-guest-walk1.png
+animals/fox-guest-walk2.png
+animals/bear-staff-work-01.png
+animals/bear-staff-work-02.png
+animals/bear-staff-carry-01.png
+animals/bear-staff-carry-02.png
+animals/bear-staff-carry-03.png
+animals/bear-staff-kneel-01.png
+animals/bear-staff-kneel-02.png
+animals/bear-guest-sit-01.png
+animals/bear-guest-sit-02.png
+animals/bear-guest-sit-03.png
+animals/bear-guest-bathe-01.png
+animals/bear-guest-bathe-02.png
+animals/rabbit-staff-work-01.png
+animals/rabbit-staff-work-02.png
+animals/rabbit-staff-carry-01.png
+animals/rabbit-staff-carry-02.png
+animals/rabbit-staff-carry-03.png
+animals/rabbit-staff-kneel-01.png
+animals/rabbit-staff-kneel-02.png
+animals/rabbit-guest-sit-01.png
+animals/rabbit-guest-sit-02.png
+animals/rabbit-guest-sit-03.png
+animals/rabbit-guest-bathe-01.png
+animals/rabbit-guest-bathe-02.png
+animals/crane-staff-work-01.png
+animals/crane-staff-work-02.png
+animals/crane-staff-carry-01.png
+animals/crane-staff-carry-02.png
+animals/crane-staff-carry-03.png
+animals/crane-staff-kneel-01.png
+animals/crane-staff-kneel-02.png
+animals/crane-guest-sit-01.png
+animals/crane-guest-sit-02.png
+animals/crane-guest-sit-03.png
+animals/crane-guest-bathe-01.png
+animals/crane-guest-bathe-02.png
+animals/harbor-seal-staff-work-01.png
+animals/harbor-seal-staff-work-02.png
+animals/harbor-seal-staff-carry-01.png
+animals/harbor-seal-staff-carry-02.png
+animals/harbor-seal-staff-carry-03.png
+animals/harbor-seal-staff-kneel-01.png
+animals/harbor-seal-staff-kneel-02.png
+animals/harbor-seal-guest-sit-01.png
+animals/harbor-seal-guest-sit-02.png
+animals/harbor-seal-guest-sit-03.png
+animals/harbor-seal-guest-bathe-01.png
+animals/harbor-seal-guest-bathe-02.png
+props/ladle-01.png
+props/knife-01.png
+props/meal-tray-01.png
+props/rice-bowl-01.png
+props/towels-01.png
+props/sheet-01.png
+props/cloth-01.png
+props/suitcase-01.png
+props/room-key-01.png
+
+preview-fox-guest.png (672 x 296)
+preview-actions-bear.png (972 x 408)
+preview-actions-rabbit.png (972 x 408)
+preview-actions-crane.png (972 x 408)
+preview-actions-harbor-seal.png (972 x 408)
+preview-action-props.png (480 x 510)

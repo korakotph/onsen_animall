@@ -1,0 +1,9 @@
+entrance-facade.png | 192 x 224 | 1 block | threshold point (96, 202)
+entrance-approach.png | 960 x 224 | 5 blocks | walk line y = 202; from (0, 202) to (960, 202)
+preview-entrance-connected.png | 1536 x 224 | approach + entrance + existing reception
+Coordinates: origin at upper left, x right, y down.
+Place facade at left ground floor edge with reception touching its right side.
+Place approach immediately to the left, outside construction.
+If the facade has world origin (0,-224), the approach origin is (-960,-224).
+Guest route at foot height: (-960,-22) to (0,-22) to door (96,-22).
+Door contact in composite preview: (1056,202).

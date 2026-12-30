@@ -51,16 +51,16 @@
     "laundryFolding": { "housekeepingMinutes": -0.2 }
   },
   "starterLayout": [
-    { "room": "reception", "floor": 1, "column": 8 },
-    { "room": "restaurant", "floor": 1, "column": 10 },
-    { "room": "kitchen", "floor": 1, "column": 12 },
-    { "room": "stairs", "floor": 1, "column": 14 },
-    { "room": "laundry", "floor": 1, "column": 15 },
-    { "room": "onsen", "floor": 1, "column": 17 },
-    { "room": "guest-room", "floor": 2, "column": 8 },
-    { "room": "guest-room", "floor": 2, "column": 10 },
-    { "room": "guest-room", "floor": 2, "column": 12 },
-    { "room": "stairs", "floor": 2, "column": 14 }
+    { "room": "reception", "floor": 1, "column": 0 },
+    { "room": "restaurant", "floor": 1, "column": 2 },
+    { "room": "kitchen", "floor": 1, "column": 4 },
+    { "room": "stairs", "floor": 1, "column": 6 },
+    { "room": "laundry", "floor": 1, "column": 7 },
+    { "room": "onsen", "floor": 1, "column": 9 },
+    { "room": "guest-room", "floor": 2, "column": 0 },
+    { "room": "guest-room", "floor": 2, "column": 2 },
+    { "room": "guest-room", "floor": 2, "column": 4 },
+    { "room": "stairs", "floor": 2, "column": 6 }
   ],
   "rooms": [
     {
@@ -153,7 +153,7 @@
       "id": "souvenir-shop",
       "nameTh": "ร้านของฝาก",
       "functionTh": "ขายของที่ระลึก",
-      "unlockReputation": 5,
+      "unlockReputation": 12,
       "slotCost": [ 7500, 8500, 10000 ],
       "upkeepPerDay": [ 105, 195, 280 ],
       "capacity": [ 3, 6, 10 ],
@@ -197,7 +197,7 @@
       "id": "tea-room",
       "nameTh": "ห้องชา",
       "functionTh": "ดื่มชา กินขนม ชมพิธีชา",
-      "unlockReputation": 15,
+      "unlockReputation": 18,
       "slotCost": [ 10500, 11500, 13000 ],
       "upkeepPerDay": [ 135, 250, 355 ],
       "capacity": [ 2, 4, 7 ],
@@ -211,7 +211,7 @@
       "quality": [ 64, 74, 86 ],
       "ambience": [ 4, 7, 10 ],
       "satisfactionFactor": "facilities",
-      "chargePerGuest": [ 0, 0, 0 ],
+      "chargePerGuest": [ 280, 320, 360 ],
       "noisy": false
     },
     {
@@ -239,7 +239,7 @@
       "id": "yukata-rental",
       "nameTh": "ห้องเช่ายูกาตะ",
       "functionTh": "เช่าชุดใส่เดินเล่น",
-      "unlockReputation": 20,
+      "unlockReputation": 24,
       "slotCost": [ 9000, 10000, 11500 ],
       "upkeepPerDay": [ 105, 195, 280 ],
       "capacity": [ 2, 4, 7 ],
@@ -253,14 +253,14 @@
       "quality": [ 60, 72, 84 ],
       "ambience": [ 2, 4, 7 ],
       "satisfactionFactor": "facilities",
-      "chargePerGuest": [ 220, 250, 280 ],
+      "chargePerGuest": [ 300, 340, 380 ],
       "noisy": false
     },
     {
       "id": "courtyard",
       "nameTh": "สวนในอาคาร",
       "functionTh": "เดินเล่น เพิ่มบรรยากาศทั้งเรียวกัง",
-      "unlockReputation": 10,
+      "unlockReputation": 14,
       "slotCost": [ 7500, 10500, 15000 ],
       "upkeepPerDay": [ 120, 240, 375 ],
       "capacity": [ 4, 8, 14 ],
@@ -281,7 +281,7 @@
       "id": "massage",
       "nameTh": "ห้องนวด",
       "functionTh": "นวดผ่อนคลาย ลดความหงุดหงิด",
-      "unlockReputation": 30,
+      "unlockReputation": 32,
       "slotCost": [ 13500, 14500, 16500 ],
       "upkeepPerDay": [ 150, 280, 400 ],
       "capacity": [ 1, 2, 3 ],

@@ -25,9 +25,29 @@
     'plan', 'candidates', 'reviews', 'recentSat', 'meals', 'history', 'today', 'menu', 'shelf', 'known', 'itemPrices', 'autoOrderOff', 'rushes'];
   const ADDED = ['itemPrices', 'autoOrderOff', 'rushes']; // เพิ่มภายหลัง เซฟเก่าไม่มีให้ใช้ค่าเริ่มต้น
   // รุ่นของเซฟ: เพิ่มเลขเมื่อต้องแปลงเซฟเก่า แล้วใส่ตัวแปลง "จากรุ่น" ไว้ใน MIGRATE แต่ละเซฟผ่านแต่ละตัวครั้งเดียว
-  const SAVE_VERSION = 2;
+  const SAVE_VERSION = 4;
+  // เลื่อนทั้งอาคารและทุกตัวไปทางซ้ายจนห้องแรกชิดหน้าตึก ข้อมูลที่เสียปล่อยให้ load ปฏิเสธเอง
+  function moveToEntrance(d) {
+    const shift = Array.isArray(d.pieces) ? Math.min(...d.pieces.map((p) => p.column)) : 0;
+    if (!(shift > 0 && shift < C.COLS)) return;
+    const dx = shift * C.BLOCK_W;
+    for (const p of d.pieces) p.column -= shift;
+    for (const { actor: a } of [].concat(d.staff, d.guests).filter((x) => x && x.actor)) {
+      a.x = Math.max(Ryokan.Animal.EXIT_X, a.x - dx);
+      if (a.target) a.target[0] = Math.max(0, a.target[0] - shift);
+      if (!Array.isArray(a.points)) continue;
+      for (const p of a.points) {
+        p.x = Math.max(Ryokan.Animal.EXIT_X, p.x - dx);
+        if (p.flight) p.flight.c -= shift;
+      }
+      if (a.leaving && a.points.length) a.points[a.points.length - 1].x = Ryokan.Animal.EXIT_X;
+    }
+  }
+  // notes เก็บสิ่งที่เปลี่ยนจริงไว้บอกผู้เล่น
   const MIGRATE = {
-    1: (d) => { d.autoTemp = true; }, // เปิดเรียกคนช่วยเองให้เซฟเก่า ผู้เล่นปิดทีหลังได้
+    1: (d, notes) => { if (d.autoTemp === false) notes.push('autoTemp'); d.autoTemp = true; }, // เปิดเรียกคนช่วยเองให้เซฟเก่า ผู้เล่นปิดทีหลังได้
+    2: (d) => { d.events = Ryokan.Events.upgrade(d); }, // เหตุการณ์สุ่มและเป้าหมายชื่อเสียง
+    3: moveToEntrance,
   };
 
   class Sim {
@@ -39,13 +59,16 @@
         t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
-      this.onEvent = () => {};
+      this.onEvent = () => {};       // (ข้อความ, ชนิด, id เสียง)
+      this.onSound = () => {};       // (id เสียง, ชิ้นอาคารที่เกิดเหตุ)
+      this.migrated = [];            // สิ่งที่แปลงจากเซฟเก่าตอนโหลด ไม่บันทึก
       this.building = new Ryokan.Building();
       this.bank = 0;
       this.newGame();
     }
 
     newGame() {
+      this.events = new Ryokan.Events(this); // เหตุการณ์สุ่ม ดู events.js
       this.nextId = 1;
       this.minutes = (T.startDay - 1) * DAY + T.startHour * 60;
       this.cash = E.money.startingCash;
@@ -115,9 +138,12 @@
     minute() {
       this.minutes++;
       if (this.minutes % DAY === 0) this.closeDay();
+      if (this.minutes % DAY === HOURS.staffDay[0] * 60) this.onSound('bell-morning');
+      if (this.minutes % DAY === HOURS.guestSleep[0] * 60) this.onSound('bell-night');
       if (this.minutes % DAY === STAFF.candidateRefreshHour * 60) this.refreshCandidates();
       if (this.minutes % DAY === E.food.orderArrivesHour * 60) this.receive();
       if (this.minutes % DAY === MN.staff.leave.answerDeadlineHour * 60) for (const s of this.staff) this.answerLeave(s, MN.staff.leave.defaultAtDeadline === 'approve');
+      this.events.tick();
       this.tickStaff();
       if (this.minutes % 30 === 0) this.autoCover();
       this.crews = null;             // จัดเวรใหม่หลังพนักงานเปลี่ยนสถานะ
@@ -142,7 +168,9 @@
       return list[list.length - 1];
     }
     pickKey(table) { return this.pick(Object.entries(table), (e) => e[1])[0]; }
-    say(text, kind = '') { this.onEvent(text, kind); }
+    // sound: ไม่ระบุ = เสียงสำรองตามชนิด, null = เงียบ
+    say(text, kind = '', sound) { this.onEvent(text, kind, sound); }
+    heard(id, g) { const [c, r] = g.actor.cell; this.onSound(id, this.building.pieceAt(c, r) || { c, r }); }
     earn(cat, x) { if (!x) return; this.cash += x; this.today.income[cat] = (this.today.income[cat] || 0) + x; this.payArrears(); }
     spend(cat, x) { if (!x) return; this.cash -= x; this.today.expense[cat] = (this.today.expense[cat] || 0) + x; }
     payArrears() { // ค่าจ้างค้างจ่ายก่อนรายการอื่นเมื่อมีเงิน
@@ -290,8 +318,8 @@
       const def = ROOM[g.type], i = this.size(g);
       if (this.cond(g) < RD.condition.closeBelow) return 0;
       if (!def.staff.min[i]) return def.capacity[i];
-      const n = this.crew(g).length;
-      return n < def.staff.min[i] ? 0 : Math.ceil(def.capacity[i] * Math.min(1, n / def.staff.recommended[i]));
+      const n = this.crew(g).length, event = g.type === 'onsen' ? this.events.mult('onsenCapacity') : 1;
+      return n < def.staff.min[i] ? 0 : Math.ceil(def.capacity[i] * Math.min(1, n / def.staff.recommended[i]) * event);
     }
     staffQuality(g) {
       const crew = this.crew(g);
@@ -408,12 +436,14 @@
       const m = STAFF.mood, mood = s.mood < m.lowBelow ? m.qualityOffsetLow : s.mood >= m.highFrom ? m.qualityOffsetHigh : 0;
       return clamp(AD.skillLevels.qualityByLevel[this.level(s, skill) - 1] + this.effect(s, 'quality') + this.band(s).qualityOffset + (s.temp ? 0 : mood));
     }
-    away(s) { return s.leaveDay === this.day || s.breakUntil >= this.day; }
+    errand(s) { return s.errand > this.minutes; } // ออกไปช่วยเหตุการณ์
+    away(s) { return s.leaveDay === this.day || s.breakUntil >= this.day || this.errand(s); }
     onDuty(s) { return !s.rest && !this.away(s) && this.within(HOURS.staffDay); }
     status(s) {
       if (s.breakUntil >= this.day) return 'หยุดเอง';
       if (s.leaveDay === this.day) return 'ลาพัก';
       if (!this.within(HOURS.staffDay)) return 'นอน';
+      if (this.errand(s)) return 'ออกไปช่วยแขก';
       if (s.rest) return 'พักเหนื่อย';
       if (!s.room) return 'ยังไม่มีห้อง';
       return s.actor.arrived ? 'ทำงาน' : 'กำลังเดิน';
@@ -430,6 +460,7 @@
           this.addActor(s, s.room); // เช้ามาเริ่มที่ห้องประจำ
         }
         if (s.temp) continue;
+        if (this.errand(s)) continue;
         if (hide || !s.room) {
           const rate = this.away(s) && duty ? STAFF.leave.recoveryPerHour : duty ? F.breakRecoveryPerHour : ANIMAL[s.species].staff.recoveryPerSleepHour;
           s.fatigue = clamp(s.fatigue - rate / 60);
@@ -459,7 +490,7 @@
       k.xp += L.xpPerWorkHour * (1 + this.effect(s, 'xpRate')) / 60;
       if (k.xp >= L.xpToNextLevel[k.lv - 1]) {
         k.xp = 0; k.lv++;
-        this.say(`${s.name}เก่งขึ้น: ${AD.skillLabelsTh[role]} ระดับ ${k.lv}`, 'good');
+        this.say(`${s.name}เก่งขึ้น: ${AD.skillLabelsTh[role]} ระดับ ${k.lv}`, 'good', 'skill-up');
       }
     }
 
@@ -639,7 +670,7 @@
       const price = this.priceEffect(this.prices[over ? 'room' : 'onsen'], sens);
       const R = D.openingRamp; // ช่วงเปิดร้านใหม่คนยังไม่รู้จัก
       const ramp = Math.min(1, R.startMultiplier + (1 - R.startMultiplier) * (this.day - 1) / (R.fullDay - 1));
-      return base * this.season.demandMultiplier * variety * price * ramp;
+      return base * this.season.demandMultiplier * variety * price * ramp * this.events.mult(over ? 'overnightDemand' : 'dayDemand');
     }
     segments(stay) { return E.segments.filter((s) => s.stay === stay && this.rep >= s.minReputation); }
     planDay() {
@@ -656,6 +687,7 @@
           this.plan.push({ t: Math.floor((a + this.rng() * (b - a)) * 60), seg: seg.id, size, nights: stay === 'day' ? 0 : +this.pickKey(seg.nightsChance) });
         }
       }
+      this.plan.push(...this.events.plan());
       this.plan.sort((x, y) => x.t - y.t);
     }
     arrivals() {
@@ -671,7 +703,7 @@
     }
     arrive(p) {
       const beds = p.nights ? this.findBeds(p.size) : [];
-      if (!beds) { this.today.turned += p.size; return; }
+      if (!beds) { this.today.turned += p.size; if (p.event) this.events.noRoom(); return; }
       const party = this.nextId++, season = this.season;
       const pool = AD.animals.filter((a) => this.rep >= a.minReputation);
       for (let i = 0; i < p.size; i++) {
@@ -690,7 +722,10 @@
         g.actor.x = Ryokan.Animal.EXIT_X - i * 45;
         this.guests.push(g);
         this.queueReception(g, 'checkin');
+        if (p.event) g.event = p.event;
       }
+      if (p.event) this.events.arrived(this.guests.slice(-p.size));
+      this.onSound('guest-arrive', this.guests[this.guests.length - 1].spot);
     }
     // แผนของวันนี้: มื้ออาหารและกิจกรรม
     replan(g) {
@@ -701,7 +736,7 @@
         if (last && m === 'dinner') continue;
         if (h < HOURS[m][1] - 1.5) g.meals[m] = this.rng() < p;
       }
-      g.acts = E.demand.optionalRoomTypes.filter((t) => this.has(t) && this.rng() < Math.min(1, seg.activityChance[t] * (this.season.activityMultiplier[t] || 1)));
+      g.acts = E.demand.optionalRoomTypes.filter((t) => this.has(t) && this.rng() < Math.min(1, seg.activityChance[t] * (this.season.activityMultiplier[t] || 1) * this.events.boost(t)));
     }
 
     // ---------- §6 วงจรแขก ----------
@@ -781,6 +816,7 @@
         if (st === 'checkout') { this.settle(g, false); return; }
         this.patience(g, Math.max(0, this.trait(desk, 'patienceGain')));
         g.st = g.bed ? 'waitRoom' : 'idle';
+        this.heard('check-in', g);
       }
       if (g.st === 'waitRoom') {
         if (g.bed.dirty) { this.waiting(g, 'roomNotReady'); return; }
@@ -939,6 +975,7 @@
       this.meet(g, group);
       this.wear(g.spot);
       g.now = this.score(group, undefined, crowded);
+      if (group.type === 'onsen') this.onSound('onsen-enter', g.spot);
     }
     finish(g, group) {
       const n = g.need, def = ROOM[group.type];
@@ -995,15 +1032,18 @@
         g.bill.room -= Math.round(g.night * E.pricing.earlyLeaveRoomRefundRate);
       }
       this.leaveSpot(g);
+      this.heard('guest-leave-early', g); // เสียงเดียวแทนเสียงจ่ายเงินและรีวิว
       this.settle(g, true);
     }
     settle(g, early) {
       for (const [cat, x] of Object.entries(g.bill)) this.earn(cat, x);
+      if (!early) this.heard('payment', g);
       const { score, factors } = this.satisfaction(g);
       this.today.guests++;
       this.today.sat.push(score);
       this.recentSat = [...this.recentSat, score].slice(-RECENT);
       if (early || this.rng() < E.reviews.chance) this.review(g, early ? 0 : score, factors, early);
+      this.events.left(g, { score, factors }, early);
       if (g.bed && (g.slept || g.log.some((x) => x.room === 'guest-room'))) g.bed.dirty = true;
       g.bed = null;
       g.st = 'leave';
@@ -1052,6 +1092,7 @@
       let d = R.reputationDelta[stars];
       if (d > 0 && E.reputation.gainDiminishes) d *= 1 - this.rep / 100;
       if (d < 0) { d = -Math.min(-d, R.maxDailyLoss - this.repLost); this.repLost -= d; }
+      if (!early && stars !== 3) this.heard(stars > 3 ? 'review-good' : 'review-bad', g);
       this.setRep(this.rep + d);
       const [good, bad] = this.reviewText(g, factors);
       const Q = MN.guests.reviews;
@@ -1070,8 +1111,11 @@
       this.rep = clamp(x, E.reputation.min, E.reputation.max);
       this.maxRep = Math.max(this.maxRep, this.rep);
       const news = RD.rooms.filter((r) => r.unlockReputation > before && r.unlockReputation <= this.maxRep);
-      for (const r of news) this.say(`ปลดล็อก${r.nameTh}แล้ว`, 'good');
+      const tierOf = (v) => E.reputation.tiers.filter((t) => v >= t.min).pop(), tier = tierOf(this.maxRep), up = tier !== tierOf(before);
+      if (up) this.say(`ชื่อเสียงขึ้นขั้น: ${tier.nameTh}`, 'good', 'tier-up');
+      news.forEach((r, i) => this.say(`ปลดล็อก${r.nameTh}แล้ว`, 'good', up || i ? null : 'room-unlocked'));
       if (this.maxRep !== before) this.refreshLists(false);
+      this.events.goals();
     }
 
     // ---------- §8 อาหารและของฝาก ----------
@@ -1149,6 +1193,7 @@
           g.score.food.push(o.q * b.dish + g.now * b.restaurant);
           g.tags.push(...dish.tags);
           this.chargeDish(g, dish);
+          this.onSound('dish-served', g.spot);
           g.order = null;
           g.using = ROOM[room.type].useMinutes;
         }
@@ -1194,7 +1239,9 @@
       if (!list.length) return;
       const likes = JSON.stringify(ANIMAL[g.species].guest);
       const n = SEG[g.seg].souvenirItems * (1 + this.trait(group, 'sales')) * (1 + (this.support(group, 'stockWrapping').sales || 0));
-      for (let i = Math.floor(n) + (this.rng() < n % 1 ? 1 : 0); i > 0; i--) {
+      const count = Math.floor(n) + (this.rng() < n % 1 ? 1 : 0);
+      if (count) this.onSound('souvenir-sold', g.spot);
+      for (let i = count; i > 0; i--) {
         const it = this.pick(list, (x) => x.appeal * (x.tags.some((t) => likes.includes(`"${t}"`)) ? E.food.favoriteTagChoiceMultiplier : 1));
         this.charge(g, 'souvenir', it.price);
         this.spend('goods', Math.round(it.cost * (1 + this.trait(group, 'wasteRate') * E.food.souvenirWasteShare)));
@@ -1240,7 +1287,7 @@
       const scale = Math.min(1, Math.max(0, room) / (sum(list.map((x) => x.q)) || 1));
       return list.map((x) => ({ id: x.id, q: Math.floor(x.q * scale) })).filter((x) => x.q > 0);
     }
-    orderCost(list, mult = 1) { return Math.round(sum(list.map((x) => ING[x.id].unitCost * x.q)) * mult); }
+    orderCost(list, mult = 1) { return Math.round(sum(list.map((x) => ING[x.id].unitCost * x.q)) * mult * this.events.mult('ingredientCost')); }
     order() { // ส่งถึง 06:00
       const list = this.shortage(this.autoOrderOff);
       this.spend('ingredients', this.orderCost(list));
@@ -1290,6 +1337,7 @@
     closeDay() { // ขณะเรียก this.day เป็นวันใหม่แล้ว
       const ended = this.day - 1, L = E.money.safetyLoan, M = STAFF.mood;
       const prev = E.seasons[Math.floor((ended - 1) / T.daysPerSeason) % E.seasons.length];
+      this.events.close(ended);
 
       this.spend('upkeep', Math.round(this.upkeep() * prev.upkeepMultiplier));
       const covered = this.covered();
@@ -1302,7 +1350,7 @@
 
       this.meals = [...this.meals, this.today.meals].slice(-3);
       const seasonChanged = prev !== this.season;
-      if (seasonChanged) { this.refreshLists(false); this.say(`เข้าฤดู${this.season.nameTh}แล้ว`, 'good'); }
+      if (seasonChanged) { this.refreshLists(false); this.say(`เข้าฤดู${this.season.nameTh}แล้ว`, 'good', 'season-change'); }
       if (this.autoOrder) this.order();
 
       // ค่าจ้าง: จ่ายเท่าที่มี ที่เหลือค้างไว้
@@ -1334,8 +1382,9 @@
       this.today = this.blankDay();
       this.repLost = 0;
       this.crews = null;
+      this.events.roll();
       this.planDay();
-      this.say(`ปิดบัญชีวันที่ ${ended}: ${profit < 0 ? 'ขาดทุน' : 'กำไร'} ¥${Math.abs(profit).toLocaleString('en-US')}${row.turned ? ` · ห้องเต็ม แขกไม่ได้เข้าพัก ${row.turned} ตัว` : ''}`, 'close');
+      this.say(`ปิดบัญชีวันที่ ${ended}: ${profit < 0 ? 'ขาดทุน' : 'กำไร'} ¥${Math.abs(profit).toLocaleString('en-US')}${row.turned ? ` · ห้องเต็ม แขกไม่ได้เข้าพัก ${row.turned} ตัว` : ''}`, 'close', seasonChanged ? null : profit < 0 ? 'day-loss' : 'day-profit');
     }
     closeStaff(s, ended, unpaid, M) {
       const off = s.leaveDay === ended || s.breakUntil >= ended;
@@ -1364,7 +1413,7 @@
     save() {
       const id = (p) => p ? p.id : 0;
       const actor = ({ actor: a }) => ({ x: a.x, y: a.y, r: a.r, facing: a.facing, points: a.points, target: a.target, leaving: !!a.leaving });
-      const out = { schemaVersion: SAVE_VERSION };
+      const out = { schemaVersion: SAVE_VERSION, events: this.events.save() };
       for (const k of PLAIN) out[k] = this[k];
       out.pieces = this.building.pieces().map(({ type, c, r, cond, clean, ...rest }) => ({ type, floor: r + 1, column: c, condition: cond, cleanliness: clean, ...rest }));
       out.staff = this.staff.map((s) => ({ ...s, room: id(s.room), task: s.task && { ...s.task, piece: id(s.task.piece) }, actor: actor(s) }));
@@ -1377,7 +1426,7 @@
       const from = raw && raw.schemaVersion === undefined ? 1 : raw && raw.schemaVersion; // เซฟรุ่นแรกไม่ได้เขียนเลขรุ่นไว้
       if (!Number.isInteger(from) || from < 1 || from > SAVE_VERSION) fail('schemaVersion');
       const d = JSON.parse(JSON.stringify(raw)), sim = new Sim(1);
-      for (let v = from; v < SAVE_VERSION; v++) MIGRATE[v](d);
+      for (let v = from; v < SAVE_VERSION; v++) MIGRATE[v](d, sim.migrated);
       for (const k of PLAIN) {
         if (d[k] === undefined && ADDED.includes(k)) continue;
         if (d[k] === undefined || d[k] === null || typeof d[k] !== typeof sim[k] || (typeof d[k] === 'number' && !Number.isFinite(d[k]))) fail(k);
@@ -1400,6 +1449,7 @@
       };
       sim.staff = d.staff.map((s) => { s.room = piece(s.room); if (s.task) s.task.piece = piece(s.task.piece); revive(s); return s; });
       sim.guests = d.guests.map((g) => { g.bed = piece(g.bed); g.spot = piece(g.spot); revive(g); return g; });
+      sim.events.restore(d.events, fail);
       const known = (list, all) => list.filter((id) => all[id]);
       sim.today.sold = sim.today.sold || {};
       for (const [id, x] of Object.entries(sim.itemPrices)) sim.setDishPrice(id, DISH[id] && Number.isFinite(x) ? x : null);

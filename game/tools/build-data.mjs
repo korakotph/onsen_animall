@@ -5,7 +5,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../spec/data/${name}.json`, import.meta.url), 'utf8'));
 const { balanceScenario, ...economy } = read('economy'); // balanceScenario ใช้กับ spec.mjs เท่านั้น
-const data = { economy, rooms: read('rooms'), animals: read('animals'), menus: read('menus') };
+const { simulation, ...events } = read('events'); // simulation เช่นเดียวกัน
+const data = { economy, rooms: read('rooms'), animals: read('animals'), menus: read('menus'), audio: read('audio'), events };
 const text = `'use strict';
 // สร้างอัตโนมัติจาก spec/data/*.json ห้ามแก้มือ: node tools/build-data.mjs
 window.Ryokan = window.Ryokan || {};

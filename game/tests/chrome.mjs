@@ -33,9 +33,10 @@ export async function launch(url, shots) {
     ws.addEventListener('message', (m) => {
       const d = JSON.parse(m.data);
       if (d.id) { wait.get(d.id)(d); wait.delete(d.id); }
-      if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description);
+      if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description || JSON.stringify(d.params.exceptionDetails));
       if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errors.push(d.params.args.map((a) => a.description || a.value).join(' '));
-      if (d.method === 'Log.entryAdded' && d.params.entry.level === 'error') errors.push(d.params.entry.text);
+      // ภาพหน้าเริ่มเกมยังไม่มีได้ เบราว์เซอร์บันทึกคำขอที่ล้มเหลวเอง
+      if (d.method === 'Log.entryAdded' && d.params.entry.level === 'error' && !/assets\/ui\/title\//.test(d.params.entry.url)) errors.push(d.params.entry.text);
     });
     const cdp = (method, params = {}) => new Promise((res, rej) => {
       wait.set(++id, (d) => d.error ? rej(new Error(method + ': ' + d.error.message)) : res(d.result));
@@ -55,25 +56,32 @@ export async function launch(url, shots) {
     const click = async (x, y) => { await move(x, y); await mouse('mousePressed', x, y); await mouse('mouseReleased', x, y); };
     const touch = (type, pts) => cdp('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i })) });
     const tap = async (x, y) => { await touch('touchStart', [[x, y]]); await touch('touchEnd', []); await sleep(60); };
-    const key = async (k, code = k) => { for (const type of ['keyDown', 'keyUp']) await cdp('Input.dispatchKeyEvent', { type, key: k, code }); };
+    const key = async (k, code = k) => { for (const type of ['keyDown', 'keyUp']) await cdp('Input.dispatchKeyEvent', { type, key: k, code, ...(k === 'Enter' ? { text: '\r', windowsVirtualKeyCode: 13 } : {}) }); };
     const ready = async () => {
       for (let i = 0; i < 100; i++) { await sleep(100); if (await ev('!!(window.Ryokan && Ryokan.game && Ryokan.game.ready)')) return; }
       throw new Error('เกมไม่พร้อมใน 10 วินาที: ' + await ev('document.body.innerText'));
     };
-    const open = async (w, h, mobile) => {
+    // ผ่านหน้าเริ่มเกม: เล่นต่อถ้ามีเซฟ ไม่อย่างนั้นเริ่มเกมใหม่
+    const start = () => ev("Ryokan.ui.act(Ryokan.ui.saved ? 'title-continue' : 'title-new')");
+    // guide: true = ปล่อยหน้าสอนเล่นของเกมใหม่เปิดค้างไว้  'title' = ค้างที่หน้าเริ่มเกม
+    const open = async (w, h, mobile, guide = false) => {
       await cdp('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: mobile ? 2 : 1, mobile });
       await cdp('Emulation.setTouchEmulationEnabled', { enabled: mobile, maxTouchPoints: 5 });
       await cdp('Page.navigate', { url });
       await ready();
+      if (guide === 'title') return;
+      await start();
+      if (!guide) await ev('Ryokan.ui.endGuide()');
     };
     // เปิดหน้าเดิมใหม่โดยเก็บเซฟไว้ (before: คำสั่งที่รันหลังเกมบันทึกตอนออก ก่อนเกมโหลด)
-    const reload = async (before = '') => {
+    const reload = async (before = '', title = false) => {
       await ev("window.name='keep';Ryokan.game.ready=false");
       const hook = await cdp('Page.addScriptToEvaluateOnNewDocument', { source: before });
       await cdp('Page.reload');
       await ready();
       await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: hook.identifier });
       await ev("window.name=''");
+      if (!title) await start();
     };
     const shot = async (name) => { if (shots) writeFileSync(join(shots, name + '.png'), Buffer.from((await cdp('Page.captureScreenshot')).data, 'base64')); };
     return { cdp, ev, errors, mouse, move, click, touch, tap, key, open, reload, shot, close, sleep };

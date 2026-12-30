@@ -86,7 +86,7 @@
     "varietyBonusPerOptionalRoomType": 0.03,
     "optionalRoomTypes": [ "souvenir-shop", "tea-room", "yukata-rental", "courtyard", "massage" ],
     "dailyRandomRange": [ 0.85, 1.15 ],
-    "openingRamp": { "startMultiplier": 0.5, "fullDay": 8 }
+    "openingRamp": { "startMultiplier": 0.65, "fullDay": 8 }
   },
   "segments": [
     {
@@ -548,12 +548,13 @@
     "primaryLikeMetShare": 0.4,
     "secondaryLikeMetShare": 0.4,
     "sampleReportDays": [ 1, 2, 3, 4, 7, 10, 14, 21, 28, 35, 42 ],
+    "activityReach": 0.65,
     "realism": {
       "runs": 300,
       "seed": 20261230,
       "maxLoanShare": 0.1,
       "maxDayOneLoss": 2000,
-      "positiveDays": [ 4, 7 ]
+      "positiveDays": [ 2, 3, 4, 7 ]
     },
     "steps": [
       {

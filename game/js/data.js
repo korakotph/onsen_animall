@@ -175,7 +175,7 @@ Ryokan.data = {
     1.15
    ],
    "openingRamp": {
-    "startMultiplier": 0.5,
+    "startMultiplier": 0.65,
     "fullDay": 8
    }
   },
@@ -1091,52 +1091,52 @@ Ryokan.data = {
    {
     "room": "reception",
     "floor": 1,
-    "column": 8
+    "column": 0
    },
    {
     "room": "restaurant",
     "floor": 1,
-    "column": 10
+    "column": 2
    },
    {
     "room": "kitchen",
     "floor": 1,
-    "column": 12
+    "column": 4
    },
    {
     "room": "stairs",
     "floor": 1,
-    "column": 14
+    "column": 6
    },
    {
     "room": "laundry",
     "floor": 1,
-    "column": 15
+    "column": 7
    },
    {
     "room": "onsen",
     "floor": 1,
-    "column": 17
+    "column": 9
    },
    {
     "room": "guest-room",
     "floor": 2,
-    "column": 8
+    "column": 0
    },
    {
     "room": "guest-room",
     "floor": 2,
-    "column": 10
+    "column": 2
    },
    {
     "room": "guest-room",
     "floor": 2,
-    "column": 12
+    "column": 4
    },
    {
     "room": "stairs",
     "floor": 2,
-    "column": 14
+    "column": 6
    }
   ],
   "rooms": [
@@ -1370,7 +1370,7 @@ Ryokan.data = {
     "id": "souvenir-shop",
     "nameTh": "ร้านของฝาก",
     "functionTh": "ขายของที่ระลึก",
-    "unlockReputation": 5,
+    "unlockReputation": 12,
     "slotCost": [
      7500,
      8500,
@@ -1493,7 +1493,7 @@ Ryokan.data = {
     "id": "tea-room",
     "nameTh": "ห้องชา",
     "functionTh": "ดื่มชา กินขนม ชมพิธีชา",
-    "unlockReputation": 15,
+    "unlockReputation": 18,
     "slotCost": [
      10500,
      11500,
@@ -1538,9 +1538,9 @@ Ryokan.data = {
     ],
     "satisfactionFactor": "facilities",
     "chargePerGuest": [
-     0,
-     0,
-     0
+     280,
+     320,
+     360
     ],
     "noisy": false
    },
@@ -1604,7 +1604,7 @@ Ryokan.data = {
     "id": "yukata-rental",
     "nameTh": "ห้องเช่ายูกาตะ",
     "functionTh": "เช่าชุดใส่เดินเล่น",
-    "unlockReputation": 20,
+    "unlockReputation": 24,
     "slotCost": [
      9000,
      10000,
@@ -1649,9 +1649,9 @@ Ryokan.data = {
     ],
     "satisfactionFactor": "facilities",
     "chargePerGuest": [
-     220,
-     250,
-     280
+     300,
+     340,
+     380
     ],
     "noisy": false
    },
@@ -1659,7 +1659,7 @@ Ryokan.data = {
     "id": "courtyard",
     "nameTh": "สวนในอาคาร",
     "functionTh": "เดินเล่น เพิ่มบรรยากาศทั้งเรียวกัง",
-    "unlockReputation": 10,
+    "unlockReputation": 14,
     "slotCost": [
      7500,
      10500,
@@ -1714,7 +1714,7 @@ Ryokan.data = {
     "id": "massage",
     "nameTh": "ห้องนวด",
     "functionTh": "นวดผ่อนคลาย ลดความหงุดหงิด",
-    "unlockReputation": 30,
+    "unlockReputation": 32,
     "slotCost": [
      13500,
      14500,
@@ -3682,5 +3682,1408 @@ Ryokan.data = {
    "autoBreaks": true,
    "autoTempHelper": true
   }
+ },
+ "audio": {
+  "schemaVersion": 1,
+  "notes": "audioSet = placeholder คือยังไม่มีไฟล์เสียง เกมต้องเงียบและไม่โหลดอะไร; เวลาใน hours เป็นชั่วโมงในเกม; cooldownSec และ lengthSec เป็นวินาทีจริง",
+  "audioSet": "placeholder",
+  "audioPath": "game/assets/audio/{set}/{file}",
+  "format": {
+   "type": "mp3",
+   "sampleRate": 44100,
+   "music": {
+    "channels": 2,
+    "kbps": 128
+   },
+   "ambience": {
+    "channels": 2,
+    "kbps": 96
+   },
+   "sfx": {
+    "channels": 1,
+    "kbps": 96
+   }
+  },
+  "volume": {
+   "storageKey": "ryokan-animals.audio.v1",
+   "defaults": {
+    "muted": false,
+    "master": 0.8,
+    "music": 0.5,
+    "ambience": 0.35,
+    "sfx": 0.7
+   },
+   "step": 0.1,
+   "labelsTh": {
+    "muted": "ปิดเสียงทั้งหมด",
+    "master": "เสียงรวม",
+    "music": "เพลง",
+    "ambience": "เสียงบรรยากาศ",
+    "sfx": "เอฟเฟกต์"
+   }
+  },
+  "mix": {
+   "musicCrossfadeSec": 3,
+   "loopCrossfadeSec": 2,
+   "ambienceFadeSec": 1.5,
+   "maxSfxVoices": 6,
+   "maxRoomAmbience": 2,
+   "duckMusicTo": 0.5,
+   "duckOnPriority": 3,
+   "duckFadeSec": 0.3
+  },
+  "fallbackByKind": {
+   "sim": {
+    "good": "notice-good",
+    "bad": "notice-bad",
+    "ask": "leave-request",
+    "close": null,
+    "": null
+   },
+   "ui": {
+    "good": null,
+    "bad": "action-error",
+    "": null
+   }
+  },
+  "music": [
+   {
+    "id": "day-spring",
+    "file": "music/day-spring.mp3",
+    "seasons": [
+     "spring"
+    ],
+    "hours": [
+     6,
+     17
+    ],
+    "lengthSec": 90,
+    "moodTh": "สดใส เบาๆ โคโตะกับขลุ่ย"
+   },
+   {
+    "id": "day-summer",
+    "file": "music/day-summer.mp3",
+    "seasons": [
+     "summer"
+    ],
+    "hours": [
+     6,
+     17
+    ],
+    "lengthSec": 90,
+    "moodTh": "ร่าเริง จังหวะโปร่ง ชามิเซ็นกับเครื่องเคาะเบา"
+   },
+   {
+    "id": "day-autumn",
+    "file": "music/day-autumn.mp3",
+    "seasons": [
+     "autumn"
+    ],
+    "hours": [
+     6,
+     17
+    ],
+    "lengthSec": 90,
+    "moodTh": "อบอุ่น ช้าลง โคโตะกับเชลโล"
+   },
+   {
+    "id": "day-winter",
+    "file": "music/day-winter.mp3",
+    "seasons": [
+     "winter"
+    ],
+    "hours": [
+     6,
+     17
+    ],
+    "lengthSec": 90,
+    "moodTh": "นุ่ม เงียบ เปียโนกับกระดิ่งเล็ก"
+   },
+   {
+    "id": "evening",
+    "file": "music/evening.mp3",
+    "seasons": [
+     "spring",
+     "summer",
+     "autumn",
+     "winter"
+    ],
+    "hours": [
+     17,
+     22
+    ],
+    "lengthSec": 75,
+    "moodTh": "ผ่อนคลาย มื้อเย็นและโคมไฟ"
+   },
+   {
+    "id": "night",
+    "file": "music/night.mp3",
+    "seasons": [
+     "spring",
+     "summer",
+     "autumn",
+     "winter"
+    ],
+    "hours": [
+     22,
+     6
+    ],
+    "lengthSec": 120,
+    "moodTh": "เบามาก โน้ตห่างๆ ให้รู้ว่าแขกหลับ"
+   }
+  ],
+  "ambience": [
+   {
+    "id": "garden-spring",
+    "file": "ambience/garden-spring.mp3",
+    "layer": "outdoor",
+    "seasons": [
+     "spring"
+    ],
+    "hours": [
+     6,
+     18
+    ],
+    "rooms": [],
+    "lengthSec": 45,
+    "gain": 0.8,
+    "descTh": "นกร้องและลมอ่อน"
+   },
+   {
+    "id": "garden-summer",
+    "file": "ambience/garden-summer.mp3",
+    "layer": "outdoor",
+    "seasons": [
+     "summer"
+    ],
+    "hours": [
+     6,
+     18
+    ],
+    "rooms": [],
+    "lengthSec": 45,
+    "gain": 0.7,
+    "descTh": "จักจั่นไกลๆ และกระดิ่งลม"
+   },
+   {
+    "id": "garden-autumn",
+    "file": "ambience/garden-autumn.mp3",
+    "layer": "outdoor",
+    "seasons": [
+     "autumn"
+    ],
+    "hours": [
+     6,
+     18
+    ],
+    "rooms": [],
+    "lengthSec": 45,
+    "gain": 0.8,
+    "descTh": "ใบไม้แห้งและลม"
+   },
+   {
+    "id": "garden-winter",
+    "file": "ambience/garden-winter.mp3",
+    "layer": "outdoor",
+    "seasons": [
+     "winter"
+    ],
+    "hours": [
+     6,
+     18
+    ],
+    "rooms": [],
+    "lengthSec": 45,
+    "gain": 0.7,
+    "descTh": "ลมหนาวเบาๆ"
+   },
+   {
+    "id": "night-insects",
+    "file": "ambience/night-insects.mp3",
+    "layer": "outdoor",
+    "seasons": [
+     "spring",
+     "summer",
+     "autumn"
+    ],
+    "hours": [
+     18,
+     6
+    ],
+    "rooms": [],
+    "lengthSec": 45,
+    "gain": 0.7,
+    "descTh": "จิ้งหรีดและแมลงกลางคืน"
+   },
+   {
+    "id": "night-snow",
+    "file": "ambience/night-snow.mp3",
+    "layer": "outdoor",
+    "seasons": [
+     "winter"
+    ],
+    "hours": [
+     18,
+     6
+    ],
+    "rooms": [],
+    "lengthSec": 45,
+    "gain": 0.6,
+    "descTh": "คืนหิมะ ลมแผ่วเกือบเงียบ"
+   },
+   {
+    "id": "room-onsen",
+    "file": "ambience/room-onsen.mp3",
+    "layer": "room",
+    "seasons": [
+     "spring",
+     "summer",
+     "autumn",
+     "winter"
+    ],
+    "hours": [
+     6,
+     22
+    ],
+    "rooms": [
+     "onsen"
+    ],
+    "lengthSec": 30,
+    "gain": 0.9,
+    "descTh": "น้ำไหลลงบ่อและไอน้ำ"
+   },
+   {
+    "id": "room-kitchen",
+    "file": "ambience/room-kitchen.mp3",
+    "layer": "room",
+    "seasons": [
+     "spring",
+     "summer",
+     "autumn",
+     "winter"
+    ],
+    "hours": [
+     6,
+     21
+    ],
+    "rooms": [
+     "kitchen"
+    ],
+    "lengthSec": 30,
+    "gain": 0.7,
+    "descTh": "หั่นผัก หม้อเดือด"
+   },
+   {
+    "id": "room-dining",
+    "file": "ambience/room-dining.mp3",
+    "layer": "room",
+    "seasons": [
+     "spring",
+     "summer",
+     "autumn",
+     "winter"
+    ],
+    "hours": [
+     6.5,
+     21
+    ],
+    "rooms": [
+     "restaurant",
+     "tea-room"
+    ],
+    "lengthSec": 30,
+    "gain": 0.6,
+    "descTh": "ถ้วยชามกระทบกันเบาๆ ไม่มีเสียงพูดเป็นคำ"
+   },
+   {
+    "id": "room-courtyard",
+    "file": "ambience/room-courtyard.mp3",
+    "layer": "room",
+    "seasons": [
+     "spring",
+     "summer",
+     "autumn",
+     "winter"
+    ],
+    "hours": [
+     6,
+     22
+    ],
+    "rooms": [
+     "courtyard"
+    ],
+    "lengthSec": 30,
+    "gain": 0.8,
+    "descTh": "น้ำหยดและกระบอกไผ่ตีหิน"
+   }
+  ],
+  "sfx": [
+   {
+    "id": "ui-click",
+    "file": "sfx/ui-click.mp3",
+    "scope": "ui",
+    "priority": 1,
+    "cooldownSec": 0.05,
+    "gain": 0.5,
+    "lengthSec": 0.1,
+    "hook": "ui: act",
+    "eventTh": "กดปุ่มหรือสลับแท็บที่ไม่มีเสียงของตัวเอง",
+    "descTh": "ไม้เคาะเบา"
+   },
+   {
+    "id": "panel-open",
+    "file": "sfx/panel-open.mp3",
+    "scope": "ui",
+    "priority": 1,
+    "cooldownSec": 0.1,
+    "gain": 0.5,
+    "lengthSec": 0.3,
+    "hook": "ui: openPanel",
+    "eventTh": "เปิดแผงข้าง",
+    "descTh": "เลื่อนประตูโชจิเปิด"
+   },
+   {
+    "id": "panel-close",
+    "file": "sfx/panel-close.mp3",
+    "scope": "ui",
+    "priority": 1,
+    "cooldownSec": 0.1,
+    "gain": 0.5,
+    "lengthSec": 0.3,
+    "hook": "ui: closePanel",
+    "eventTh": "ปิดแผงข้าง",
+    "descTh": "เลื่อนประตูโชจิปิด"
+   },
+   {
+    "id": "dialog-ask",
+    "file": "sfx/dialog-ask.mp3",
+    "scope": "ui",
+    "priority": 2,
+    "cooldownSec": 0.3,
+    "gain": 0.6,
+    "lengthSec": 0.4,
+    "hook": "ui: ask",
+    "eventTh": "กล่องยืนยันเปิดขึ้น",
+    "descTh": "โน้ตถามสองเสียง"
+   },
+   {
+    "id": "action-error",
+    "file": "sfx/action-error.mp3",
+    "scope": "ui",
+    "priority": 2,
+    "cooldownSec": 0.3,
+    "gain": 0.6,
+    "lengthSec": 0.3,
+    "hook": "main: apply, ui: act",
+    "eventTh": "สร้าง ย้าย หรือสั่งงานไม่ได้",
+    "descTh": "ไม้ทึบสองครั้ง ไม่แหลม"
+   },
+   {
+    "id": "build-room",
+    "file": "sfx/build-room.mp3",
+    "scope": "ui",
+    "priority": 2,
+    "cooldownSec": 0.1,
+    "gain": 0.8,
+    "lengthSec": 0.8,
+    "hook": "main: apply → sim.build",
+    "eventTh": "สร้างห้องใหม่สำเร็จ",
+    "descTh": "ค้อนไม้สองครั้งแล้ววางไม้"
+   },
+   {
+    "id": "extend-room",
+    "file": "sfx/extend-room.mp3",
+    "scope": "ui",
+    "priority": 2,
+    "cooldownSec": 0.1,
+    "gain": 0.8,
+    "lengthSec": 1,
+    "hook": "main: apply → sim.build",
+    "eventTh": "ช่องใหม่ต่อกับห้องชนิดเดียวกันจนห้องกว้างขึ้น",
+    "descTh": "ค้อนไม้แล้วโน้ตไล่ขึ้น"
+   },
+   {
+    "id": "build-stairs",
+    "file": "sfx/build-stairs.mp3",
+    "scope": "ui",
+    "priority": 2,
+    "cooldownSec": 0.1,
+    "gain": 0.8,
+    "lengthSec": 0.6,
+    "hook": "main: apply → sim.build",
+    "eventTh": "วางบันไดสำเร็จ",
+    "descTh": "ไม้วางซ้อนเป็นขั้น"
+   },
+   {
+    "id": "move-room",
+    "file": "sfx/move-room.mp3",
+    "scope": "ui",
+    "priority": 2,
+    "cooldownSec": 0.1,
+    "gain": 0.7,
+    "lengthSec": 0.6,
+    "hook": "main: apply → sim.move",
+    "eventTh": "ย้ายห้องหรือบันไดสำเร็จ",
+    "descTh": "ลากไม้แล้ววาง"
+   },
+   {
+    "id": "demolish",
+    "file": "sfx/demolish.mp3",
+    "scope": "ui",
+    "priority": 2,
+    "cooldownSec": 0.1,
+    "gain": 0.7,
+    "lengthSec": 0.8,
+    "hook": "main: apply → sim.demolish",
+    "eventTh": "รื้อสำเร็จ",
+    "descTh": "ถอดไม้และเหรียญเบาๆ"
+   },
+   {
+    "id": "hire",
+    "file": "sfx/hire.mp3",
+    "scope": "ui",
+    "priority": 2,
+    "cooldownSec": 0.2,
+    "gain": 0.7,
+    "lengthSec": 0.8,
+    "hook": "sim: hire, callTemp",
+    "eventTh": "จ้างพนักงานหรือเรียกคนช่วยเอง",
+    "descTh": "กระดิ่งต้อนรับสั้น"
+   },
+   {
+    "id": "purchase",
+    "file": "sfx/purchase.mp3",
+    "scope": "ui",
+    "priority": 2,
+    "cooldownSec": 0.2,
+    "gain": 0.6,
+    "lengthSec": 0.4,
+    "hook": "sim: outsource, emergencyOrder",
+    "eventTh": "สั่งซ่อมหรือสั่งวัตถุดิบด่วน",
+    "descTh": "เหรียญวางบนถาด"
+   },
+   {
+    "id": "guest-arrive",
+    "file": "sfx/guest-arrive.mp3",
+    "scope": "world",
+    "priority": 1,
+    "cooldownSec": 2,
+    "gain": 0.6,
+    "lengthSec": 0.6,
+    "hook": "sim: arrive",
+    "eventTh": "กลุ่มแขกเดินเข้าร้าน (ครั้งเดียวต่อกลุ่ม)",
+    "descTh": "กระดิ่งประตู"
+   },
+   {
+    "id": "check-in",
+    "file": "sfx/check-in.mp3",
+    "scope": "world",
+    "priority": 1,
+    "cooldownSec": 1,
+    "gain": 0.6,
+    "lengthSec": 0.5,
+    "hook": "sim: tickReception",
+    "eventTh": "เช็กอินเสร็จ",
+    "descTh": "ประทับตราและกุญแจ"
+   },
+   {
+    "id": "onsen-enter",
+    "file": "sfx/onsen-enter.mp3",
+    "scope": "world",
+    "priority": 1,
+    "cooldownSec": 2,
+    "gain": 0.6,
+    "lengthSec": 0.7,
+    "hook": "sim: begin",
+    "eventTh": "แขกลงบ่อออนเซ็น",
+    "descTh": "ลงน้ำเบาๆ"
+   },
+   {
+    "id": "dish-served",
+    "file": "sfx/dish-served.mp3",
+    "scope": "world",
+    "priority": 1,
+    "cooldownSec": 1,
+    "gain": 0.6,
+    "lengthSec": 0.4,
+    "hook": "sim: tickKitchen",
+    "eventTh": "อาหารถึงโต๊ะ",
+    "descTh": "วางชามไม้"
+   },
+   {
+    "id": "souvenir-sold",
+    "file": "sfx/souvenir-sold.mp3",
+    "scope": "world",
+    "priority": 1,
+    "cooldownSec": 1,
+    "gain": 0.6,
+    "lengthSec": 0.4,
+    "hook": "sim: sell",
+    "eventTh": "ขายของฝากได้",
+    "descTh": "ห่อกระดาษและเหรียญ"
+   },
+   {
+    "id": "payment",
+    "file": "sfx/payment.mp3",
+    "scope": "world",
+    "priority": 2,
+    "cooldownSec": 0.8,
+    "gain": 0.7,
+    "lengthSec": 0.5,
+    "hook": "sim: settle",
+    "eventTh": "แขกจ่ายเงินตอนออก",
+    "descTh": "เหรียญหลายเหรียญ"
+   },
+   {
+    "id": "review-good",
+    "file": "sfx/review-good.mp3",
+    "scope": "world",
+    "priority": 1,
+    "cooldownSec": 2,
+    "gain": 0.6,
+    "lengthSec": 0.6,
+    "hook": "sim: review",
+    "eventTh": "ได้รีวิว 4–5 ดาว",
+    "descTh": "โน้ตสดใสสองเสียง"
+   },
+   {
+    "id": "review-bad",
+    "file": "sfx/review-bad.mp3",
+    "scope": "world",
+    "priority": 2,
+    "cooldownSec": 2,
+    "gain": 0.6,
+    "lengthSec": 0.6,
+    "hook": "sim: review",
+    "eventTh": "ได้รีวิว 1–2 ดาว",
+    "descTh": "โน้ตต่ำลงสองเสียง"
+   },
+   {
+    "id": "guest-leave-early",
+    "file": "sfx/guest-leave-early.mp3",
+    "scope": "world",
+    "priority": 2,
+    "cooldownSec": 2,
+    "gain": 0.7,
+    "lengthSec": 0.6,
+    "hook": "sim: leaveEarly",
+    "eventTh": "แขกหมดความอดทนและออกก่อนกำหนด",
+    "descTh": "ถอนใจแบบการ์ตูน ไม่มีคำพูด"
+   },
+   {
+    "id": "leave-request",
+    "file": "sfx/leave-request.mp3",
+    "scope": "notice",
+    "priority": 2,
+    "cooldownSec": 1,
+    "gain": 0.7,
+    "lengthSec": 0.7,
+    "hook": "sim: closeStaff",
+    "eventTh": "พนักงานขอลา",
+    "descTh": "กระดาษและโน้ตถาม"
+   },
+   {
+    "id": "skill-up",
+    "file": "sfx/skill-up.mp3",
+    "scope": "notice",
+    "priority": 2,
+    "cooldownSec": 1,
+    "gain": 0.7,
+    "lengthSec": 1,
+    "hook": "sim: train",
+    "eventTh": "ทักษะพนักงานขึ้นระดับ",
+    "descTh": "โน้ตไล่ขึ้นสามเสียง"
+   },
+   {
+    "id": "room-unlocked",
+    "file": "sfx/room-unlocked.mp3",
+    "scope": "notice",
+    "priority": 3,
+    "cooldownSec": 1,
+    "gain": 0.8,
+    "lengthSec": 1.5,
+    "hook": "sim: setRep",
+    "eventTh": "ปลดล็อกห้องใหม่",
+    "descTh": "ทำนองสั้นฉลองพร้อมกลองเล็ก"
+   },
+   {
+    "id": "tier-up",
+    "file": "sfx/tier-up.mp3",
+    "scope": "notice",
+    "priority": 3,
+    "cooldownSec": 1,
+    "gain": 0.8,
+    "lengthSec": 2,
+    "hook": "sim: setRep",
+    "eventTh": "ชื่อเสียงขึ้นขั้นใหม่",
+    "descTh": "ทำนองฉลองยาวกว่าปลดล็อกห้อง"
+   },
+   {
+    "id": "season-change",
+    "file": "sfx/season-change.mp3",
+    "scope": "notice",
+    "priority": 3,
+    "cooldownSec": 1,
+    "gain": 0.8,
+    "lengthSec": 2.5,
+    "hook": "sim: closeDay",
+    "eventTh": "เข้าฤดูใหม่",
+    "descTh": "กระดิ่งลมไล่เสียง"
+   },
+   {
+    "id": "day-profit",
+    "file": "sfx/day-profit.mp3",
+    "scope": "notice",
+    "priority": 3,
+    "cooldownSec": 1,
+    "gain": 0.7,
+    "lengthSec": 1.5,
+    "hook": "sim: closeDay",
+    "eventTh": "ปิดบัญชีวันนี้มีกำไรหรือเท่าทุน",
+    "descTh": "ลูกคิดแล้วโน้ตขึ้น"
+   },
+   {
+    "id": "day-loss",
+    "file": "sfx/day-loss.mp3",
+    "scope": "notice",
+    "priority": 3,
+    "cooldownSec": 1,
+    "gain": 0.6,
+    "lengthSec": 1.5,
+    "hook": "sim: closeDay",
+    "eventTh": "ปิดบัญชีวันนี้ขาดทุน",
+    "descTh": "ลูกคิดแล้วโน้ตลงนุ่มๆ"
+   },
+   {
+    "id": "bell-morning",
+    "file": "sfx/bell-morning.mp3",
+    "scope": "notice",
+    "priority": 2,
+    "cooldownSec": 1,
+    "gain": 0.6,
+    "lengthSec": 2,
+    "hook": "sim: minute (06:00)",
+    "eventTh": "ออนเซ็นและพนักงานเริ่มวัน",
+    "descTh": "ระฆังวัดหนึ่งครั้ง"
+   },
+   {
+    "id": "bell-night",
+    "file": "sfx/bell-night.mp3",
+    "scope": "notice",
+    "priority": 2,
+    "cooldownSec": 1,
+    "gain": 0.5,
+    "lengthSec": 2.5,
+    "hook": "sim: minute (22:00)",
+    "eventTh": "แขกเข้านอน",
+    "descTh": "ระฆังวัดต่ำ เบา"
+   },
+   {
+    "id": "notice-good",
+    "file": "sfx/notice-good.mp3",
+    "scope": "notice",
+    "priority": 1,
+    "cooldownSec": 1,
+    "gain": 0.6,
+    "lengthSec": 0.5,
+    "hook": "sim: say (good)",
+    "eventTh": "ข่าวดีที่ไม่มีเสียงของตัวเอง",
+    "descTh": "โน้ตเดียวใส"
+   },
+   {
+    "id": "notice-bad",
+    "file": "sfx/notice-bad.mp3",
+    "scope": "notice",
+    "priority": 2,
+    "cooldownSec": 1,
+    "gain": 0.6,
+    "lengthSec": 0.6,
+    "hook": "sim: say (bad)",
+    "eventTh": "ห้องปิดเพราะพนักงานเหนื่อย กู้เงิน ค่าจ้างค้าง หรือพนักงานหยุดเอง",
+    "descTh": "โน้ตเดียวต่ำ"
+   }
+  ]
+ },
+ "events": {
+  "schemaVersion": 1,
+  "notes": "status = in-game คือเกมใช้ข้อมูลนี้แล้วผ่าน data.js (ตัด simulation ออก); guest.hidden = ไม่บอกว่าเป็นแขกตัวไหนจนกว่าจะจ่ายเงินออก; ตัวเลขเริ่มต้นต้องจูนทีหลัง; ตัวคูณ 1 = ไม่เปลี่ยน; reputation คือคะแนนก่อนลดตามกติกาผลบวกของรีวิว",
+  "status": "in-game",
+  "schedule": {
+   "rollHour": 0,
+   "chancePerDay": 0.4,
+   "firstDay": 5,
+   "maxActive": 1,
+   "minQuietDays": 1,
+   "guaranteeAfterQuietDays": 7,
+   "noRepeatLast": 2,
+   "announceHour": 7,
+   "keepLog": 10
+  },
+  "reputationRules": {
+   "gainDiminishes": true,
+   "lossSharesReviewDailyCap": true,
+   "maxGainPerEvent": 2,
+   "maxLossPerEvent": 1.5
+  },
+  "metricsTh": {
+   "guestSatisfaction": "ความพึงพอใจเฉลี่ยของแขกในเหตุการณ์ ตอนจ่ายเงินออก",
+   "guestFoodScore": "คะแนนเฉลี่ยของมื้อที่แขกในเหตุการณ์ได้กินจริง ตอนจ่ายเงินออก มื้อที่พลาดไม่นับ แต่ถ้าไม่ได้กินเลยใช้คะแนนของมื้อที่พลาด",
+   "dayAverageSatisfaction": "ความพึงพอใจเฉลี่ยของแขกทุกตัวที่ออกในช่วงเหตุการณ์",
+   "lowestCleanliness": "ความสะอาดของช่องห้องที่ต่ำที่สุด ไม่นับบันได ตอนตรวจ"
+  },
+  "modifiersTh": {
+   "dayDemand": "แขกไปกลับ",
+   "overnightDemand": "แขกค้างคืนใหม่",
+   "ingredientCost": "ราคาวัตถุดิบ",
+   "onsenCapacity": "ความจุบ่อ",
+   "extraDayGuests": "แขกไปกลับเพิ่ม (ตัว)"
+  },
+  "events": [
+   {
+    "id": "vip-stay",
+    "nameTh": "แขกคนดังมาพัก",
+    "kind": "guest",
+    "minReputation": 15,
+    "minDay": 5,
+    "seasons": [],
+    "weight": 12,
+    "cooldownDays": 10,
+    "leadDays": 1,
+    "durationDays": 1,
+    "requires": [
+     "guest-room"
+    ],
+    "modifiers": {},
+    "judge": {
+     "metric": "guestSatisfaction",
+     "at": "checkout"
+    },
+    "outcomes": {
+     "good": {
+      "min": 72,
+      "reputation": 2,
+      "cash": 1500,
+      "textTh": "คนดังประทับใจและให้ทิปก้อนโต"
+     },
+     "bad": {
+      "below": 62,
+      "reputation": -1.5,
+      "cash": 0,
+      "textTh": "คนดังผิดหวังและเล่าให้คนอื่นฟัง"
+     }
+    },
+    "choices": null,
+    "guest": {
+     "segment": "vip",
+     "size": [
+      1,
+      2
+     ],
+     "nights": 1
+    },
+    "announceTh": "พรุ่งนี้มีคนดังมาพัก เตรียมห้องว่างและคนดูแลให้พร้อม"
+   },
+   {
+    "id": "food-critic",
+    "nameTh": "นักวิจารณ์อาหาร",
+    "kind": "guest",
+    "minReputation": 12,
+    "minDay": 5,
+    "seasons": [],
+    "weight": 10,
+    "cooldownDays": 10,
+    "leadDays": 1,
+    "durationDays": 1,
+    "requires": [
+     "guest-room",
+     "restaurant",
+     "kitchen"
+    ],
+    "modifiers": {},
+    "judge": {
+     "metric": "guestFoodScore",
+     "at": "checkout"
+    },
+    "outcomes": {
+     "good": {
+      "min": 73,
+      "reputation": 2,
+      "cash": 0,
+      "textTh": "นักวิจารณ์ชมว่าอาหารอร่อยจนต้องกลับมาอีก"
+     },
+     "bad": {
+      "below": 68,
+      "reputation": -1.5,
+      "cash": 0,
+      "textTh": "นักวิจารณ์เขียนว่าอาหารยังต้องปรับปรุง"
+     }
+    },
+    "choices": null,
+    "guest": {
+     "segment": "foodie",
+     "size": [
+      1,
+      1
+     ],
+     "nights": 1,
+     "hidden": true
+    },
+    "announceTh": "มีข่าวว่านักวิจารณ์อาหารจะมาพัก แต่ไม่มีใครรู้ว่าเป็นแขกตัวไหน"
+   },
+   {
+    "id": "travel-writer",
+    "nameTh": "นักเขียนท่องเที่ยว",
+    "kind": "guest",
+    "minReputation": 25,
+    "minDay": 5,
+    "seasons": [],
+    "weight": 8,
+    "cooldownDays": 10,
+    "leadDays": 1,
+    "durationDays": 1,
+    "requires": [
+     "onsen"
+    ],
+    "modifiers": {},
+    "judge": {
+     "metric": "guestSatisfaction",
+     "at": "checkout"
+    },
+    "outcomes": {
+     "good": {
+      "min": 76,
+      "reputation": 1.5,
+      "cash": 0,
+      "textTh": "บทความแนะนำร้านออกแล้ว"
+     },
+     "bad": {
+      "below": 66,
+      "reputation": -1,
+      "cash": 0,
+      "textTh": "บทความบอกว่าร้านยังไม่น่าแวะ"
+     }
+    },
+    "choices": null,
+    "guest": {
+     "segment": "day-visitor",
+     "size": [
+      1,
+      1
+     ],
+     "nights": 0
+    },
+    "announceTh": "พรุ่งนี้นักเขียนท่องเที่ยวจะแวะมาแช่ออนเซ็น"
+   },
+   {
+    "id": "inspector",
+    "nameTh": "ผู้ตรวจความสะอาด",
+    "kind": "visit",
+    "minReputation": 10,
+    "minDay": 5,
+    "seasons": [],
+    "weight": 10,
+    "cooldownDays": 10,
+    "leadDays": 1,
+    "durationDays": 1,
+    "requires": [],
+    "modifiers": {},
+    "judge": {
+     "metric": "lowestCleanliness",
+     "at": "14:00"
+    },
+    "outcomes": {
+     "good": {
+      "min": 80,
+      "reputation": 1,
+      "cash": 0,
+      "textTh": "ผ่านการตรวจ ได้ป้ายสะอาดดีเยี่ยม"
+     },
+     "bad": {
+      "below": 50,
+      "reputation": -1,
+      "cash": -500,
+      "textTh": "ไม่ผ่านการตรวจ ต้องจ่ายค่าปรับ"
+     }
+    },
+    "choices": null,
+    "announceTh": "พรุ่งนี้บ่ายสองจะมีผู้ตรวจความสะอาด"
+   },
+   {
+    "id": "tour-group",
+    "nameTh": "ทัวร์กลุ่มใหญ่",
+    "kind": "visit",
+    "minReputation": 15,
+    "minDay": 5,
+    "seasons": [],
+    "weight": 10,
+    "cooldownDays": 10,
+    "leadDays": 1,
+    "durationDays": 1,
+    "requires": [
+     "onsen"
+    ],
+    "modifiers": {
+     "extraDayGuests": 5
+    },
+    "judge": {
+     "metric": "dayAverageSatisfaction",
+     "at": "end"
+    },
+    "outcomes": {
+     "good": {
+      "min": 74,
+      "reputation": 1,
+      "cash": 0,
+      "textTh": "หัวหน้าทัวร์จะพากลุ่มใหม่มาอีก"
+     },
+     "bad": {
+      "below": 68,
+      "reputation": -1,
+      "cash": 0,
+      "textTh": "ลูกทัวร์บ่นว่ารอนาน"
+     }
+    },
+    "choices": null,
+    "arrivalHours": [
+     10,
+     12
+    ],
+    "announceTh": "พรุ่งนี้สายๆ มีทัวร์มาลง 5 ตัว"
+   },
+   {
+    "id": "magazine",
+    "nameTh": "นิตยสารลงภาพร้าน",
+    "kind": "visit",
+    "minReputation": 20,
+    "minDay": 5,
+    "seasons": [],
+    "weight": 7,
+    "cooldownDays": 14,
+    "leadDays": 1,
+    "durationDays": 3,
+    "requires": [],
+    "modifiers": {
+     "overnightDemand": 1.25
+    },
+    "judge": null,
+    "outcomes": null,
+    "choices": null,
+    "announceTh": "นิตยสารลงภาพร้านเรา แขกอยากมาพักมากขึ้น 3 วัน"
+   },
+   {
+    "id": "festival-sakura",
+    "nameTh": "เทศกาลชมซากุระ",
+    "kind": "festival",
+    "minReputation": 0,
+    "minDay": 5,
+    "seasons": [
+     "spring"
+    ],
+    "weight": 40,
+    "cooldownDays": 28,
+    "leadDays": 2,
+    "durationDays": 2,
+    "requires": [],
+    "modifiers": {
+     "dayDemand": 1.4,
+     "overnightDemand": 1.2
+    },
+    "judge": {
+     "metric": "dayAverageSatisfaction",
+     "at": "end"
+    },
+    "outcomes": {
+     "good": {
+      "min": 75,
+      "reputation": 1,
+      "cash": 0,
+      "textTh": "เทศกาลสนุกมาก แขกพูดถึงร้านกันทั้งเมือง"
+     },
+     "bad": {
+      "below": 68,
+      "reputation": -0.5,
+      "cash": 0,
+      "textTh": "แขกเทศกาลบ่นว่าดูแลไม่ทั่วถึง"
+     }
+    },
+    "choices": null,
+    "boostActivity": {
+     "rooms": [
+      "courtyard",
+      "yukata-rental"
+     ],
+     "multiplier": 1.3
+    },
+    "announceTh": "อีกสองวันจะถึงเทศกาลชมซากุระ แขกจะเยอะกว่าปกติ"
+   },
+   {
+    "id": "festival-fireworks",
+    "nameTh": "คืนดอกไม้ไฟ",
+    "kind": "festival",
+    "minReputation": 0,
+    "minDay": 5,
+    "seasons": [
+     "summer"
+    ],
+    "weight": 40,
+    "cooldownDays": 28,
+    "leadDays": 2,
+    "durationDays": 2,
+    "requires": [],
+    "modifiers": {
+     "dayDemand": 1.4,
+     "overnightDemand": 1.2
+    },
+    "judge": {
+     "metric": "dayAverageSatisfaction",
+     "at": "end"
+    },
+    "outcomes": {
+     "good": {
+      "min": 75,
+      "reputation": 1,
+      "cash": 0,
+      "textTh": "เทศกาลสนุกมาก แขกพูดถึงร้านกันทั้งเมือง"
+     },
+     "bad": {
+      "below": 68,
+      "reputation": -0.5,
+      "cash": 0,
+      "textTh": "แขกเทศกาลบ่นว่าดูแลไม่ทั่วถึง"
+     }
+    },
+    "choices": null,
+    "boostActivity": {
+     "rooms": [
+      "yukata-rental",
+      "souvenir-shop"
+     ],
+     "multiplier": 1.3
+    },
+    "announceTh": "อีกสองวันจะมีดอกไม้ไฟ แขกจะเยอะกว่าปกติ"
+   },
+   {
+    "id": "festival-harvest",
+    "nameTh": "เทศกาลเก็บเกี่ยว",
+    "kind": "festival",
+    "minReputation": 0,
+    "minDay": 5,
+    "seasons": [
+     "autumn"
+    ],
+    "weight": 40,
+    "cooldownDays": 28,
+    "leadDays": 2,
+    "durationDays": 2,
+    "requires": [],
+    "modifiers": {
+     "dayDemand": 1.4,
+     "overnightDemand": 1.2
+    },
+    "judge": {
+     "metric": "dayAverageSatisfaction",
+     "at": "end"
+    },
+    "outcomes": {
+     "good": {
+      "min": 75,
+      "reputation": 1,
+      "cash": 0,
+      "textTh": "เทศกาลสนุกมาก แขกพูดถึงร้านกันทั้งเมือง"
+     },
+     "bad": {
+      "below": 68,
+      "reputation": -0.5,
+      "cash": 0,
+      "textTh": "แขกเทศกาลบ่นว่าดูแลไม่ทั่วถึง"
+     }
+    },
+    "choices": null,
+    "boostActivity": {
+     "rooms": [
+      "tea-room",
+      "souvenir-shop"
+     ],
+     "multiplier": 1.3
+    },
+    "announceTh": "อีกสองวันจะถึงเทศกาลเก็บเกี่ยว แขกจะเยอะกว่าปกติ"
+   },
+   {
+    "id": "festival-snow-lantern",
+    "nameTh": "เทศกาลโคมหิมะ",
+    "kind": "festival",
+    "minReputation": 0,
+    "minDay": 5,
+    "seasons": [
+     "winter"
+    ],
+    "weight": 40,
+    "cooldownDays": 28,
+    "leadDays": 2,
+    "durationDays": 2,
+    "requires": [],
+    "modifiers": {
+     "dayDemand": 1.4,
+     "overnightDemand": 1.2
+    },
+    "judge": {
+     "metric": "dayAverageSatisfaction",
+     "at": "end"
+    },
+    "outcomes": {
+     "good": {
+      "min": 75,
+      "reputation": 1,
+      "cash": 0,
+      "textTh": "เทศกาลสนุกมาก แขกพูดถึงร้านกันทั้งเมือง"
+     },
+     "bad": {
+      "below": 68,
+      "reputation": -0.5,
+      "cash": 0,
+      "textTh": "แขกเทศกาลบ่นว่าดูแลไม่ทั่วถึง"
+     }
+    },
+    "choices": null,
+    "boostActivity": {
+     "rooms": [
+      "tea-room",
+      "massage"
+     ],
+     "multiplier": 1.3
+    },
+    "announceTh": "อีกสองวันจะถึงเทศกาลโคมหิมะ แขกจะเยอะกว่าปกติ"
+   },
+   {
+    "id": "heavy-rain",
+    "nameTh": "ฝนตกหนัก",
+    "kind": "trouble",
+    "minReputation": 0,
+    "minDay": 5,
+    "seasons": [
+     "spring",
+     "summer",
+     "autumn"
+    ],
+    "weight": 7,
+    "cooldownDays": 10,
+    "leadDays": 1,
+    "durationDays": 1,
+    "requires": [],
+    "modifiers": {
+     "dayDemand": 0.65
+    },
+    "judge": null,
+    "outcomes": null,
+    "choices": null,
+    "boostActivity": {
+     "rooms": [
+      "tea-room",
+      "massage"
+     ],
+     "multiplier": 1.3
+    },
+    "announceTh": "พรุ่งนี้ฝนตกหนัก แขกไปกลับจะน้อยลง"
+   },
+   {
+    "id": "ingredient-surge",
+    "nameTh": "วัตถุดิบขึ้นราคา",
+    "kind": "supply",
+    "minReputation": 0,
+    "minDay": 5,
+    "seasons": [],
+    "weight": 7,
+    "cooldownDays": 10,
+    "leadDays": 1,
+    "durationDays": 2,
+    "requires": [],
+    "modifiers": {
+     "ingredientCost": 1.3
+    },
+    "judge": null,
+    "outcomes": null,
+    "choices": null,
+    "announceTh": "พรุ่งนี้วัตถุดิบขึ้นราคา 30% สองวัน"
+   },
+   {
+    "id": "fresh-catch",
+    "nameTh": "ของสดราคาดี",
+    "kind": "supply",
+    "minReputation": 0,
+    "minDay": 5,
+    "seasons": [],
+    "weight": 7,
+    "cooldownDays": 10,
+    "leadDays": 1,
+    "durationDays": 2,
+    "requires": [],
+    "modifiers": {
+     "ingredientCost": 0.7
+    },
+    "judge": null,
+    "outcomes": null,
+    "choices": null,
+    "announceTh": "ชาวประมงได้ของเยอะ พรุ่งนี้วัตถุดิบลดราคา 30% สองวัน"
+   },
+   {
+    "id": "boiler-trouble",
+    "nameTh": "เครื่องต้มน้ำขัดข้อง",
+    "kind": "trouble",
+    "minReputation": 10,
+    "minDay": 8,
+    "seasons": [],
+    "weight": 6,
+    "cooldownDays": 10,
+    "leadDays": 0,
+    "durationDays": 1,
+    "requires": [
+     "onsen"
+    ],
+    "modifiers": {
+     "onsenCapacity": 0.5
+    },
+    "judge": null,
+    "outcomes": null,
+    "choices": {
+     "answerBy": "10:00",
+     "default": "wait",
+     "options": [
+      {
+       "id": "fix",
+       "labelTh": "เรียกช่างด่วน",
+       "cash": -800,
+       "reputation": 0,
+       "removesModifiers": true
+      },
+      {
+       "id": "wait",
+       "labelTh": "รอซ่อมตามคิว",
+       "cash": 0,
+       "reputation": 0,
+       "removesModifiers": false
+      }
+     ]
+    },
+    "announceTh": "น้ำร้อนไม่พอ วันนี้บ่อรับแขกได้ครึ่งเดียว"
+   },
+   {
+    "id": "lost-item",
+    "nameTh": "แขกทำของหาย",
+    "kind": "staff",
+    "minReputation": 10,
+    "minDay": 5,
+    "seasons": [],
+    "weight": 7,
+    "cooldownDays": 10,
+    "leadDays": 0,
+    "durationDays": 1,
+    "requires": [],
+    "modifiers": {},
+    "judge": null,
+    "outcomes": null,
+    "choices": {
+     "answerBy": "12:00",
+     "default": "apologise",
+     "options": [
+      {
+       "id": "search",
+       "labelTh": "ให้พนักงานช่วยหา",
+       "cash": 0,
+       "reputation": 0.5,
+       "staffAwayMinutes": 120
+      },
+      {
+       "id": "compensate",
+       "labelTh": "ชดใช้ให้แขก",
+       "cash": -400,
+       "reputation": 0.5
+      },
+      {
+       "id": "apologise",
+       "labelTh": "ขอโทษแขก",
+       "cash": 0,
+       "reputation": -0.3
+      }
+     ]
+    },
+    "announceTh": "แขกบอกว่าลืมของไว้ที่ร้าน จะช่วยอย่างไร"
+   },
+   {
+    "id": "staff-birthday",
+    "nameTh": "วันเกิดพนักงาน",
+    "kind": "staff",
+    "minReputation": 0,
+    "minDay": 5,
+    "seasons": [],
+    "weight": 7,
+    "cooldownDays": 10,
+    "leadDays": 0,
+    "durationDays": 1,
+    "requires": [],
+    "modifiers": {},
+    "judge": null,
+    "outcomes": null,
+    "choices": {
+     "answerBy": "18:00",
+     "default": "greet",
+     "options": [
+      {
+       "id": "party",
+       "labelTh": "จัดงานเลี้ยงเล็กๆ",
+       "cash": -300,
+       "reputation": 0,
+       "staffMood": 8
+      },
+      {
+       "id": "greet",
+       "labelTh": "อวยพร",
+       "cash": 0,
+       "reputation": 0,
+       "staffMood": 1
+      }
+     ]
+    },
+    "announceTh": "วันนี้วันเกิด{name} จะฉลองอย่างไร"
+   }
+  ],
+  "goals": [
+   {
+    "reputation": 20,
+    "targetDay": [
+     12,
+     24
+    ],
+    "rewardCash": 2000
+   },
+   {
+    "reputation": 40,
+    "targetDay": [
+     35,
+     60
+    ],
+    "rewardCash": 4000
+   },
+   {
+    "reputation": 60,
+    "targetDay": [
+     50,
+     90
+    ],
+    "rewardCash": 6000
+   },
+   {
+    "reputation": 80,
+    "targetDay": [
+     90,
+     150
+    ],
+    "rewardCash": 8000
+   },
+   {
+    "reputation": 90,
+    "targetDay": null,
+    "rewardCash": 12000
+   }
+  ]
  }
 };

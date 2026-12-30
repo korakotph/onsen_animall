@@ -2,7 +2,7 @@
 (function () {
   const C = Ryokan.config;
 
-  const EXIT_X = -160; // จุดเข้าออกนอกจอ
+  const EXIT_X = C.LEFT; // แขกเข้าและออกที่ปลายซ้ายของทางเดินหน้าตึก
 
   class Animal {
     // look: { species, outfit: 'staff'|'guest', speed } ตัวคูณความเร็วจากชนิดสัตว์
@@ -34,10 +34,11 @@
 
     get arrived() { return !this.points.length; }
 
-    // เดินออกนอกพื้นที่ทางซ้ายของชั้น 1
+    // ลงชั้น 1 แล้วเดินผ่านประตูหน้าตึกออกไปทางซ้าย
     exit() {
       if (!this.goTo(0, 0)) return false;
       this.leaving = true;
+      this.points.pop(); // ไม่ต้องแวะกลางห้องแรก
       this.points.push({ x: EXIT_X, y: Ryokan.floorY(0), r: 0, flight: null });
       return true;
     }

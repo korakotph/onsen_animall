@@ -1,0 +1,439 @@
+{
+  "schemaVersion": 1,
+  "notes": "status = in-game คือเกมใช้ข้อมูลนี้แล้วผ่าน data.js (ตัด simulation ออก); guest.hidden = ไม่บอกว่าเป็นแขกตัวไหนจนกว่าจะจ่ายเงินออก; ตัวเลขเริ่มต้นต้องจูนทีหลัง; ตัวคูณ 1 = ไม่เปลี่ยน; reputation คือคะแนนก่อนลดตามกติกาผลบวกของรีวิว",
+  "status": "in-game",
+  "schedule": {
+    "rollHour": 0,
+    "chancePerDay": 0.4,
+    "firstDay": 5,
+    "maxActive": 1,
+    "minQuietDays": 1,
+    "guaranteeAfterQuietDays": 7,
+    "noRepeatLast": 2,
+    "announceHour": 7,
+    "keepLog": 10
+  },
+  "reputationRules": { "gainDiminishes": true, "lossSharesReviewDailyCap": true, "maxGainPerEvent": 2, "maxLossPerEvent": 1.5 },
+  "metricsTh": {
+    "guestSatisfaction": "ความพึงพอใจเฉลี่ยของแขกในเหตุการณ์ ตอนจ่ายเงินออก",
+    "guestFoodScore": "คะแนนเฉลี่ยของมื้อที่แขกในเหตุการณ์ได้กินจริง ตอนจ่ายเงินออก มื้อที่พลาดไม่นับ แต่ถ้าไม่ได้กินเลยใช้คะแนนของมื้อที่พลาด",
+    "dayAverageSatisfaction": "ความพึงพอใจเฉลี่ยของแขกทุกตัวที่ออกในช่วงเหตุการณ์",
+    "lowestCleanliness": "ความสะอาดของช่องห้องที่ต่ำที่สุด ไม่นับบันได ตอนตรวจ"
+  },
+  "modifiersTh": {
+    "dayDemand": "แขกไปกลับ",
+    "overnightDemand": "แขกค้างคืนใหม่",
+    "ingredientCost": "ราคาวัตถุดิบ",
+    "onsenCapacity": "ความจุบ่อ",
+    "extraDayGuests": "แขกไปกลับเพิ่ม (ตัว)"
+  },
+  "events": [
+    {
+      "id": "vip-stay",
+      "nameTh": "แขกคนดังมาพัก",
+      "kind": "guest",
+      "minReputation": 15,
+      "minDay": 5,
+      "seasons": [],
+      "weight": 12,
+      "cooldownDays": 10,
+      "leadDays": 1,
+      "durationDays": 1,
+      "requires": [ "guest-room" ],
+      "modifiers": {},
+      "judge": { "metric": "guestSatisfaction", "at": "checkout" },
+      "outcomes": {
+        "good": { "min": 72, "reputation": 2, "cash": 1500, "textTh": "คนดังประทับใจและให้ทิปก้อนโต" },
+        "bad": { "below": 62, "reputation": -1.5, "cash": 0, "textTh": "คนดังผิดหวังและเล่าให้คนอื่นฟัง" }
+      },
+      "choices": null,
+      "guest": {
+        "segment": "vip",
+        "size": [ 1, 2 ],
+        "nights": 1
+      },
+      "announceTh": "พรุ่งนี้มีคนดังมาพัก เตรียมห้องว่างและคนดูแลให้พร้อม"
+    },
+    {
+      "id": "food-critic",
+      "nameTh": "นักวิจารณ์อาหาร",
+      "kind": "guest",
+      "minReputation": 12,
+      "minDay": 5,
+      "seasons": [],
+      "weight": 10,
+      "cooldownDays": 10,
+      "leadDays": 1,
+      "durationDays": 1,
+      "requires": [ "guest-room", "restaurant", "kitchen" ],
+      "modifiers": {},
+      "judge": { "metric": "guestFoodScore", "at": "checkout" },
+      "outcomes": {
+        "good": { "min": 73, "reputation": 2, "cash": 0, "textTh": "นักวิจารณ์ชมว่าอาหารอร่อยจนต้องกลับมาอีก" },
+        "bad": { "below": 68, "reputation": -1.5, "cash": 0, "textTh": "นักวิจารณ์เขียนว่าอาหารยังต้องปรับปรุง" }
+      },
+      "choices": null,
+      "guest": {
+        "segment": "foodie",
+        "size": [ 1, 1 ],
+        "nights": 1,
+        "hidden": true
+      },
+      "announceTh": "มีข่าวว่านักวิจารณ์อาหารจะมาพัก แต่ไม่มีใครรู้ว่าเป็นแขกตัวไหน"
+    },
+    {
+      "id": "travel-writer",
+      "nameTh": "นักเขียนท่องเที่ยว",
+      "kind": "guest",
+      "minReputation": 25,
+      "minDay": 5,
+      "seasons": [],
+      "weight": 8,
+      "cooldownDays": 10,
+      "leadDays": 1,
+      "durationDays": 1,
+      "requires": [ "onsen" ],
+      "modifiers": {},
+      "judge": { "metric": "guestSatisfaction", "at": "checkout" },
+      "outcomes": {
+        "good": { "min": 76, "reputation": 1.5, "cash": 0, "textTh": "บทความแนะนำร้านออกแล้ว" },
+        "bad": { "below": 66, "reputation": -1, "cash": 0, "textTh": "บทความบอกว่าร้านยังไม่น่าแวะ" }
+      },
+      "choices": null,
+      "guest": {
+        "segment": "day-visitor",
+        "size": [ 1, 1 ],
+        "nights": 0
+      },
+      "announceTh": "พรุ่งนี้นักเขียนท่องเที่ยวจะแวะมาแช่ออนเซ็น"
+    },
+    {
+      "id": "inspector",
+      "nameTh": "ผู้ตรวจความสะอาด",
+      "kind": "visit",
+      "minReputation": 10,
+      "minDay": 5,
+      "seasons": [],
+      "weight": 10,
+      "cooldownDays": 10,
+      "leadDays": 1,
+      "durationDays": 1,
+      "requires": [],
+      "modifiers": {},
+      "judge": { "metric": "lowestCleanliness", "at": "14:00" },
+      "outcomes": {
+        "good": { "min": 80, "reputation": 1, "cash": 0, "textTh": "ผ่านการตรวจ ได้ป้ายสะอาดดีเยี่ยม" },
+        "bad": { "below": 50, "reputation": -1, "cash": -500, "textTh": "ไม่ผ่านการตรวจ ต้องจ่ายค่าปรับ" }
+      },
+      "choices": null,
+      "announceTh": "พรุ่งนี้บ่ายสองจะมีผู้ตรวจความสะอาด"
+    },
+    {
+      "id": "tour-group",
+      "nameTh": "ทัวร์กลุ่มใหญ่",
+      "kind": "visit",
+      "minReputation": 15,
+      "minDay": 5,
+      "seasons": [],
+      "weight": 10,
+      "cooldownDays": 10,
+      "leadDays": 1,
+      "durationDays": 1,
+      "requires": [ "onsen" ],
+      "modifiers": { "extraDayGuests": 5 },
+      "judge": { "metric": "dayAverageSatisfaction", "at": "end" },
+      "outcomes": {
+        "good": { "min": 74, "reputation": 1, "cash": 0, "textTh": "หัวหน้าทัวร์จะพากลุ่มใหม่มาอีก" },
+        "bad": { "below": 68, "reputation": -1, "cash": 0, "textTh": "ลูกทัวร์บ่นว่ารอนาน" }
+      },
+      "choices": null,
+      "arrivalHours": [ 10, 12 ],
+      "announceTh": "พรุ่งนี้สายๆ มีทัวร์มาลง 5 ตัว"
+    },
+    {
+      "id": "magazine",
+      "nameTh": "นิตยสารลงภาพร้าน",
+      "kind": "visit",
+      "minReputation": 20,
+      "minDay": 5,
+      "seasons": [],
+      "weight": 7,
+      "cooldownDays": 14,
+      "leadDays": 1,
+      "durationDays": 3,
+      "requires": [],
+      "modifiers": { "overnightDemand": 1.25 },
+      "judge": null,
+      "outcomes": null,
+      "choices": null,
+      "announceTh": "นิตยสารลงภาพร้านเรา แขกอยากมาพักมากขึ้น 3 วัน"
+    },
+    {
+      "id": "festival-sakura",
+      "nameTh": "เทศกาลชมซากุระ",
+      "kind": "festival",
+      "minReputation": 0,
+      "minDay": 5,
+      "seasons": [ "spring" ],
+      "weight": 40,
+      "cooldownDays": 28,
+      "leadDays": 2,
+      "durationDays": 2,
+      "requires": [],
+      "modifiers": { "dayDemand": 1.4, "overnightDemand": 1.2 },
+      "judge": { "metric": "dayAverageSatisfaction", "at": "end" },
+      "outcomes": {
+        "good": { "min": 75, "reputation": 1, "cash": 0, "textTh": "เทศกาลสนุกมาก แขกพูดถึงร้านกันทั้งเมือง" },
+        "bad": { "below": 68, "reputation": -0.5, "cash": 0, "textTh": "แขกเทศกาลบ่นว่าดูแลไม่ทั่วถึง" }
+      },
+      "choices": null,
+      "boostActivity": {
+        "rooms": [ "courtyard", "yukata-rental" ],
+        "multiplier": 1.3
+      },
+      "announceTh": "อีกสองวันจะถึงเทศกาลชมซากุระ แขกจะเยอะกว่าปกติ"
+    },
+    {
+      "id": "festival-fireworks",
+      "nameTh": "คืนดอกไม้ไฟ",
+      "kind": "festival",
+      "minReputation": 0,
+      "minDay": 5,
+      "seasons": [ "summer" ],
+      "weight": 40,
+      "cooldownDays": 28,
+      "leadDays": 2,
+      "durationDays": 2,
+      "requires": [],
+      "modifiers": { "dayDemand": 1.4, "overnightDemand": 1.2 },
+      "judge": { "metric": "dayAverageSatisfaction", "at": "end" },
+      "outcomes": {
+        "good": { "min": 75, "reputation": 1, "cash": 0, "textTh": "เทศกาลสนุกมาก แขกพูดถึงร้านกันทั้งเมือง" },
+        "bad": { "below": 68, "reputation": -0.5, "cash": 0, "textTh": "แขกเทศกาลบ่นว่าดูแลไม่ทั่วถึง" }
+      },
+      "choices": null,
+      "boostActivity": {
+        "rooms": [ "yukata-rental", "souvenir-shop" ],
+        "multiplier": 1.3
+      },
+      "announceTh": "อีกสองวันจะมีดอกไม้ไฟ แขกจะเยอะกว่าปกติ"
+    },
+    {
+      "id": "festival-harvest",
+      "nameTh": "เทศกาลเก็บเกี่ยว",
+      "kind": "festival",
+      "minReputation": 0,
+      "minDay": 5,
+      "seasons": [ "autumn" ],
+      "weight": 40,
+      "cooldownDays": 28,
+      "leadDays": 2,
+      "durationDays": 2,
+      "requires": [],
+      "modifiers": { "dayDemand": 1.4, "overnightDemand": 1.2 },
+      "judge": { "metric": "dayAverageSatisfaction", "at": "end" },
+      "outcomes": {
+        "good": { "min": 75, "reputation": 1, "cash": 0, "textTh": "เทศกาลสนุกมาก แขกพูดถึงร้านกันทั้งเมือง" },
+        "bad": { "below": 68, "reputation": -0.5, "cash": 0, "textTh": "แขกเทศกาลบ่นว่าดูแลไม่ทั่วถึง" }
+      },
+      "choices": null,
+      "boostActivity": {
+        "rooms": [ "tea-room", "souvenir-shop" ],
+        "multiplier": 1.3
+      },
+      "announceTh": "อีกสองวันจะถึงเทศกาลเก็บเกี่ยว แขกจะเยอะกว่าปกติ"
+    },
+    {
+      "id": "festival-snow-lantern",
+      "nameTh": "เทศกาลโคมหิมะ",
+      "kind": "festival",
+      "minReputation": 0,
+      "minDay": 5,
+      "seasons": [ "winter" ],
+      "weight": 40,
+      "cooldownDays": 28,
+      "leadDays": 2,
+      "durationDays": 2,
+      "requires": [],
+      "modifiers": { "dayDemand": 1.4, "overnightDemand": 1.2 },
+      "judge": { "metric": "dayAverageSatisfaction", "at": "end" },
+      "outcomes": {
+        "good": { "min": 75, "reputation": 1, "cash": 0, "textTh": "เทศกาลสนุกมาก แขกพูดถึงร้านกันทั้งเมือง" },
+        "bad": { "below": 68, "reputation": -0.5, "cash": 0, "textTh": "แขกเทศกาลบ่นว่าดูแลไม่ทั่วถึง" }
+      },
+      "choices": null,
+      "boostActivity": {
+        "rooms": [ "tea-room", "massage" ],
+        "multiplier": 1.3
+      },
+      "announceTh": "อีกสองวันจะถึงเทศกาลโคมหิมะ แขกจะเยอะกว่าปกติ"
+    },
+    {
+      "id": "heavy-rain",
+      "nameTh": "ฝนตกหนัก",
+      "kind": "trouble",
+      "minReputation": 0,
+      "minDay": 5,
+      "seasons": [ "spring", "summer", "autumn" ],
+      "weight": 7,
+      "cooldownDays": 10,
+      "leadDays": 1,
+      "durationDays": 1,
+      "requires": [],
+      "modifiers": { "dayDemand": 0.65 },
+      "judge": null,
+      "outcomes": null,
+      "choices": null,
+      "boostActivity": {
+        "rooms": [ "tea-room", "massage" ],
+        "multiplier": 1.3
+      },
+      "announceTh": "พรุ่งนี้ฝนตกหนัก แขกไปกลับจะน้อยลง"
+    },
+    {
+      "id": "ingredient-surge",
+      "nameTh": "วัตถุดิบขึ้นราคา",
+      "kind": "supply",
+      "minReputation": 0,
+      "minDay": 5,
+      "seasons": [],
+      "weight": 7,
+      "cooldownDays": 10,
+      "leadDays": 1,
+      "durationDays": 2,
+      "requires": [],
+      "modifiers": { "ingredientCost": 1.3 },
+      "judge": null,
+      "outcomes": null,
+      "choices": null,
+      "announceTh": "พรุ่งนี้วัตถุดิบขึ้นราคา 30% สองวัน"
+    },
+    {
+      "id": "fresh-catch",
+      "nameTh": "ของสดราคาดี",
+      "kind": "supply",
+      "minReputation": 0,
+      "minDay": 5,
+      "seasons": [],
+      "weight": 7,
+      "cooldownDays": 10,
+      "leadDays": 1,
+      "durationDays": 2,
+      "requires": [],
+      "modifiers": { "ingredientCost": 0.7 },
+      "judge": null,
+      "outcomes": null,
+      "choices": null,
+      "announceTh": "ชาวประมงได้ของเยอะ พรุ่งนี้วัตถุดิบลดราคา 30% สองวัน"
+    },
+    {
+      "id": "boiler-trouble",
+      "nameTh": "เครื่องต้มน้ำขัดข้อง",
+      "kind": "trouble",
+      "minReputation": 10,
+      "minDay": 8,
+      "seasons": [],
+      "weight": 6,
+      "cooldownDays": 10,
+      "leadDays": 0,
+      "durationDays": 1,
+      "requires": [ "onsen" ],
+      "modifiers": { "onsenCapacity": 0.5 },
+      "judge": null,
+      "outcomes": null,
+      "choices": {
+        "answerBy": "10:00",
+        "default": "wait",
+        "options": [
+          { "id": "fix", "labelTh": "เรียกช่างด่วน", "cash": -800, "reputation": 0, "removesModifiers": true },
+          { "id": "wait", "labelTh": "รอซ่อมตามคิว", "cash": 0, "reputation": 0, "removesModifiers": false }
+        ]
+      },
+      "announceTh": "น้ำร้อนไม่พอ วันนี้บ่อรับแขกได้ครึ่งเดียว"
+    },
+    {
+      "id": "lost-item",
+      "nameTh": "แขกทำของหาย",
+      "kind": "staff",
+      "minReputation": 10,
+      "minDay": 5,
+      "seasons": [],
+      "weight": 7,
+      "cooldownDays": 10,
+      "leadDays": 0,
+      "durationDays": 1,
+      "requires": [],
+      "modifiers": {},
+      "judge": null,
+      "outcomes": null,
+      "choices": {
+        "answerBy": "12:00",
+        "default": "apologise",
+        "options": [
+          { "id": "search", "labelTh": "ให้พนักงานช่วยหา", "cash": 0, "reputation": 0.5, "staffAwayMinutes": 120 },
+          { "id": "compensate", "labelTh": "ชดใช้ให้แขก", "cash": -400, "reputation": 0.5 },
+          { "id": "apologise", "labelTh": "ขอโทษแขก", "cash": 0, "reputation": -0.3 }
+        ]
+      },
+      "announceTh": "แขกบอกว่าลืมของไว้ที่ร้าน จะช่วยอย่างไร"
+    },
+    {
+      "id": "staff-birthday",
+      "nameTh": "วันเกิดพนักงาน",
+      "kind": "staff",
+      "minReputation": 0,
+      "minDay": 5,
+      "seasons": [],
+      "weight": 7,
+      "cooldownDays": 10,
+      "leadDays": 0,
+      "durationDays": 1,
+      "requires": [],
+      "modifiers": {},
+      "judge": null,
+      "outcomes": null,
+      "choices": {
+        "answerBy": "18:00",
+        "default": "greet",
+        "options": [
+          { "id": "party", "labelTh": "จัดงานเลี้ยงเล็กๆ", "cash": -300, "reputation": 0, "staffMood": 8 },
+          { "id": "greet", "labelTh": "อวยพร", "cash": 0, "reputation": 0, "staffMood": 1 }
+        ]
+      },
+      "announceTh": "วันนี้วันเกิด{name} จะฉลองอย่างไร"
+    }
+  ],
+  "goals": [
+    {
+      "reputation": 20,
+      "targetDay": [ 12, 24 ],
+      "rewardCash": 2000
+    },
+    {
+      "reputation": 40,
+      "targetDay": [ 35, 60 ],
+      "rewardCash": 4000
+    },
+    {
+      "reputation": 60,
+      "targetDay": [ 50, 90 ],
+      "rewardCash": 6000
+    },
+    {
+      "reputation": 80,
+      "targetDay": [ 90, 150 ],
+      "rewardCash": 8000
+    },
+    { "reputation": 90, "targetDay": null, "rewardCash": 12000 }
+  ],
+  "simulation": {
+    "runs": 150,
+    "goalDays": 120,
+    "assumedGoodShare": 0.5,
+    "assumedBadShare": 0.1,
+    "choicePolicy": { "boiler-trouble": "fix", "lost-item": "compensate", "staff-birthday": "party" },
+    "maxShareOfReputationGain": 0.35,
+    "maxNetCashShareOfRevenue": 0.05,
+    "eventsPerWeek": [ 1, 2.2 ]
+  }
+}

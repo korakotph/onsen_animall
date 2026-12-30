@@ -2,7 +2,8 @@
 // หน้าจอทั้งหมดที่เป็น DOM: แถบบน เมนูล่าง แผงข้าง แถบเครื่องมือ กล่องยืนยัน และข้อความแจ้ง
 (function () {
   const C = Ryokan.config;
-  const { economy: E, rooms: RD, animals: AD, menus: MN } = Ryokan.data;
+  const { economy: E, rooms: RD, animals: AD, menus: MN, audio: AU, events: EV } = Ryokan.data;
+  const sound = Ryokan.sound;
   const { ROOM, ANIMAL, SEG, DISH, GOOD, ING } = Ryokan.Sim;
   const SHORT = window.matchMedia('(max-height: 480px)'); // สองค่านี้ตรงกับ style.css
   const NARROW = window.matchMedia('(max-width: 700px)');
@@ -11,11 +12,20 @@
   const yen = Ryokan.yen = (x) => (x < 0 ? '−' : '') + '¥' + num(Math.abs(x));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const clock = (m) => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0');
+  const percent = (x) => Math.round(x * 100) + '%';
+  const SWIPE = 40; // px ที่ถือว่าปัดหัวแผง
+  const PLACE = 'ryokan-panel', GAP = 4; // ที่เก็บตำแหน่งแผง และระยะห่างจากขอบจอ
+  const sheet = () => NARROW.matches && !SHORT.matches; // หน้าต่างแคบบนคอม: แผงเป็นแผ่นเลื่อนจากขอบล่าง
+  const OPENS = CSS.supports('selector(select:open)');
+  const found = {}; // ที่อยู่ภาพ -> Promise ว่าโหลดได้หรือไม่
+  const exists = (src) => found[src] = found[src] || new Promise((done) => { const i = new Image(); i.onload = () => done(true); i.onerror = () => done(false); i.src = src; });
   const hours = ([a, b]) => clock(a * 60) + '–' + clock(b * 60);
 
   const MEALS = { breakfast: 'เช้า', lunch: 'กลางวัน', dinner: 'เย็น', tea: 'ชา' };
   const MONEY = { room: 'ห้องพัก', onsen: 'ออนเซ็น', food: 'อาหาร', souvenir: 'ของฝาก', service: 'บริการ', refund: 'เงินคืนจากการรื้อ', support: E.money.openingSupport.labelTh,
-    upkeep: 'ดูแลห้อง', repair: 'ซ่อม', disposal: 'กำจัดของเสีย', ingredients: 'วัตถุดิบ', wages: 'ค่าจ้าง', goods: 'ต้นทุนของฝาก', build: 'ก่อสร้างและย้าย', hire: 'ค่าแรกเข้า' };
+    upkeep: 'ดูแลห้อง', repair: 'ซ่อม', disposal: 'กำจัดของเสีย', ingredients: 'วัตถุดิบ', wages: 'ค่าจ้าง', goods: 'ต้นทุนของฝาก', build: 'ก่อสร้างและย้าย', hire: 'ค่าแรกเข้า', event: 'เหตุการณ์' };
+  const EVENT_ICON = { guest: 'guests', visit: 'reception', festival: 'happy', supply: 'kitchen', trouble: 'workshop', staff: 'staff' };
+  const RESULT = { good: ['ผลออกมาดี', 'good'], bad: ['ผลออกมาไม่ดี', 'bad'], ok: ['ผ่านไปเรียบร้อย', ''], full: ['ห้องเต็ม แขกไม่ได้เข้าพัก', 'bad'] };
   // ราคาตัวอย่างในหน้าราคา
   const BASE = { room: ['ห้องพัก 2 บล็อก ต่อตัวต่อคืน', ROOM['guest-room'].chargePerGuest[0]], onsen: ['ตั๋วออนเซ็นแขกไปกลับ', ROOM.onsen.chargePerGuest[0]],
     food: [E.menu[0].nameTh, E.menu[0].price], souvenir: [E.souvenirs[0].nameTh, E.souvenirs[0].price], service: ['นวดหนึ่งครั้ง', ROOM.massage.chargePerGuest[0]] };
@@ -83,8 +93,18 @@
     },
   };
   const compare = (a, b) => { for (let i = 0; i < a.length; i++) { const d = typeof a[i] === 'string' ? a[i].localeCompare(b[i], 'th') : a[i] === b[i] ? 0 : a[i] - b[i]; if (d) return d; } return 0; };
+  const tabbed = (kind) => MN.menus.some((m) => m.id === kind && m.tabs && m.tabs.length > 0);
   const tabSpec = (key) => { const [menu, tab] = key.split('.'); return MN.menus.find((m) => m.id === menu).tabs.find((t) => t.id === tab); };
 
+  // สอนเล่น: [หัวข้อ, ข้อความ, ส่วนของจอที่ชี้]  ใช้คำตามอุปกรณ์
+  const TOUCH = window.matchMedia('(pointer: coarse)');
+  const GUIDE = [
+    ['ยินดีต้อนรับสู่เรียวกัง', () => TOUCH.matches ? 'ลากเพื่อเลื่อนดู จีบสองนิ้วเพื่อซูม แตะห้องหรือสัตว์เพื่อดูข้อมูล' : 'ลากเพื่อเลื่อนดู หมุนล้อเมาส์เพื่อซูม คลิกห้องหรือสัตว์เพื่อดูข้อมูล', ''],
+    ['เงิน ความพึงพอใจ ชื่อเสียง', () => 'แขกพอใจแล้วชื่อเสียงจะขึ้น ซึ่งปลดล็อกห้องและเมนูใหม่ หยุดหรือเร่งเวลาได้จากปุ่มด้านขวาบน', '#status, #controls'],
+    ['ก่อสร้าง', () => 'เพิ่ม ย้าย หรือรื้อห้อง ห้องชนิดเดียวกันที่ติดกันจะรวมเป็นห้องใหญ่ขึ้น', '#nav [data-id="build"]'],
+    ['พนักงาน', () => 'จ้างและจัดคนเข้าห้อง ห้องที่คนไม่ถึงขั้นต่ำจะปิดชั่วคราว', '#nav [data-id="staff"]'],
+    ['อาหารและลูกค้า', () => 'ดูแลเมนูกับวัตถุดิบ แล้วตามดูแขก รีวิว และราคา เลขแดงบนปุ่มคือเรื่องที่ต้องจัดการ', '#nav [data-id="food"], #nav [data-id="guests"]'],
+  ];
   const seasonNames = (list) => list.map((id) => E.seasons.find((s) => s.id === id).nameTh).join('และ');
 
   class UI {
@@ -97,36 +117,89 @@
       this.rows = null;                 // { key, ids } แถวที่แสดงอยู่ของแท็บที่ไม่ live
       this.edit = null;                 // { kind: 'price'|'order', id, x } ช่องแก้ค่าที่เปิดอยู่ในแถว ยังไม่มีผล
       this.asking = false;
+      this.titled = false;              // อยู่หน้าเริ่มเกม
+      this.saved = false;               // มีเกมให้เล่นต่อ
+      this.moving = null;               // { id, dx, dy } กำลังลากแผง
+      this.pos = null;                  // { x, y } ที่ผู้เล่นลากแผงไปวาง null = ที่เดิมตาม CSS
+      try { const p = JSON.parse(localStorage.getItem(PLACE)); if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) this.pos = { x: p.x, y: p.y }; } catch { /* อ่านไม่ได้ใช้ที่เดิม */ }
+      this.guide = null;                // ลำดับหน้าสอนเล่นที่เปิดอยู่
+      this.tall = false;                // มือถือแนวตั้ง: ขยายแผงเต็มจอ
+      this.scrolls = {};                // ตำแหน่งเลื่อนของแต่ละแท็บ จนกว่าจะปิดแผง
       this.queue = [];
       this.html = '';
       document.addEventListener('click', (e) => {
         const el = e.target.closest('[data-act]');
-        if (!el || el.disabled || !this.game.sim) return;
+        if (!el || el.disabled || !this.game.sim || el.tagName === 'SELECT') return; // blur() ข้างล่างจะปิดรายการของ select ทันทีที่เพิ่งเปิด
         if (e.detail && this.repeated && el.dataset.act === 'edit-step') { this.repeated = false; return; } // กดค้างนับไปแล้ว
         if (e.detail) el.blur(); // คลิกด้วยเมาส์แล้วคืนคีย์ลัด Space, 1, 2 ให้เกม กดด้วยคีย์บอร์ดยังคงโฟกัส
         this.act(el.dataset.act, el.dataset.id, el.dataset.value);
       });
       document.addEventListener('change', (e) => {
         const { act, id } = e.target.dataset, { value } = e.target;
+        if (act === 'volume') { this.play('ui-click'); return; } // ฟังตัวอย่างเมื่อปล่อยแถบ
+        if (e.target.id === 'import-file') { const [file] = e.target.files; e.target.value = ''; if (file) this.actions.importSave(file); return; }
         if (!['assign', 'sort', 'filter'].includes(act)) return;
         e.target.blur();
         if (act !== 'assign') {
+          this.play('ui-click');
           this.views[id] = { ...this.view(id), [act]: value };
           this.rows = null;
           this.refresh();
           return;
         }
         const s = this.worker(id), piece = this.piece(value);
-        this.report(s && this.sim.assign(s, piece));
+        if (this.report(s && this.sim.assign(s, piece))) this.play('ui-click');
+      });
+      document.addEventListener('input', (e) => {
+        const { act, id } = e.target.dataset;
+        if (act !== 'volume') return;
+        sound.set(id, +e.target.value);
+        e.target.closest('.slide').querySelector('b').textContent = percent(sound.settings[id]);
       });
       const panel = $('panel');
       panel.addEventListener('pointerdown', (e) => {
         this.holding = true;
+        clearTimeout(this.release);
         this.repeated = false;
         const el = e.target.closest('[data-act="edit-step"]');
         if (el && !el.disabled) this.repeat(el.dataset.value);
+        this.drag = null;
+        if (!e.target.closest('header') || e.target.closest('button') || e.button || this.moving) return;
+        if (sheet()) { this.drag = e.clientY; return; }
+        const r = panel.getBoundingClientRect();
+        this.moving = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top };
+        panel.setPointerCapture(e.pointerId);
+        panel.classList.add('moving');
       });
-      for (const t of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(t, () => { this.holding = false; clearTimeout(this.timer); }, true);
+      window.addEventListener('pointermove', (e) => {
+        const m = this.moving;
+        if (!m || m.id !== e.pointerId) return;
+        this.pos = { x: e.clientX - m.dx, y: e.clientY - m.dy };
+        this.place();
+      });
+      const drop = (e) => {
+        if (!this.moving || (e.pointerId !== undefined && e.pointerId !== this.moving.id)) return;
+        this.moving = null;
+        panel.classList.remove('moving');
+        if (!this.pos) return;
+        const r = panel.getBoundingClientRect();
+        this.pos = { x: r.left, y: r.top };
+        try { localStorage.setItem(PLACE, JSON.stringify(this.pos)); } catch { /* จำไม่ได้ก็ยังลากได้ */ }
+      };
+      for (const t of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(t, drop);
+      // แผ่นเลื่อน: ปัดหัวแผงขึ้น = ขยาย ปัดลง = ย่อ แล้วจึงปิด
+      window.addEventListener('pointerup', (e) => {
+        const dy = this.drag === null ? 0 : e.clientY - this.drag;
+        this.drag = null;
+        if (dy < -SWIPE) this.grow(true); else if (dy > SWIPE) { if (this.tall) this.grow(false); else this.closePanel(); }
+      });
+      window.addEventListener('pointercancel', () => { this.drag = null; });
+      for (const t of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(t, (e) => {
+        clearTimeout(this.timer);
+        // สัมผัส: รายการของ select เปิดหลังยกนิ้วเล็กน้อย อย่าเพิ่งสร้างแผงใหม่ทับ
+        if (t === 'pointerup' && e.target.tagName === 'SELECT') this.release = setTimeout(() => { this.holding = false; }, 400);
+        else this.holding = false;
+      }, true);
     }
     // กดปุ่ม − + ค้างไว้ให้ค่าเปลี่ยนต่อเนื่อง
     repeat(value) {
@@ -142,15 +215,98 @@
       this.timer = setTimeout(tick, H.delayMs);
     }
     get sim() { return this.game.sim; }
+    get busy() { return this.asking || this.guide !== null || this.titled; } // มีกล่องบังเกมอยู่
     worker(id) { return this.sim.staff.find((s) => s.id === +id); }
     piece(id) { return this.game.building.pieces().find((p) => p.id === +id) || null; }
 
-    // พื้นที่ที่แถบและแผงบัง [บน, ล่าง, ขวา]
-    insets() {
-      const top = $('topbar').getBoundingClientRect().bottom + 8, nav = innerHeight - $('nav').getBoundingClientRect().top + 8;
-      const panel = $('panel').getBoundingClientRect();
-      if (!panel.width) return [top, nav, 0];
-      return panel.left < innerWidth * 0.2 ? [top, innerHeight - panel.top + 8, 0] : [top, nav, innerWidth - panel.left];
+    // พื้นที่ที่แถบบังภาพ [บน, ล่าง]  แผงลอยทับเกมจึงไม่นับ
+    insets() { return [$('topbar').getBoundingClientRect().bottom + 8, innerHeight - $('nav').getBoundingClientRect().top + 8]; }
+    // ช่องว่างที่ใหญ่ที่สุดรอบแผง [ซ้าย, บน, ขวา, ล่าง]
+    free() {
+      const [t, b] = this.insets(), w = innerWidth, h = innerHeight - b, p = $('panel').getBoundingClientRect();
+      if (!p.width) return [0, t, w, h];
+      const area = ([x0, y0, x1, y1]) => Math.max(0, x1 - x0) * Math.max(0, y1 - y0);
+      return [[0, t, p.left, h], [p.right, t, w, h], [0, t, w, p.top], [0, p.bottom, w, h]].sort((a, c) => area(c) - area(a))[0];
+    }
+    // วางแผงตามที่ผู้เล่นลากไว้โดยไม่ให้หลุดจอ และให้ข้อความแจ้งหลบแผง
+    place() {
+      const box = $('panel'), at = this.pos && !sheet() && !box.hidden, st = box.style;
+      const keep = (x, size, max) => Math.max(GAP, Math.min(max - size - GAP, x)) + 'px';
+      st.left = at ? keep(this.pos.x, box.offsetWidth, innerWidth) : '';
+      st.top = at ? keep(this.pos.y, box.offsetHeight, innerHeight) : '';
+      st.right = at ? 'auto' : '';
+      const [x0, y0, x1] = this.free(), beside = y0 === this.insets()[0] && x1 - x0 >= 240;
+      document.body.style.setProperty('--toast-x', (beside ? (x0 + x1) / 2 : innerWidth / 2) + 'px');
+      document.body.style.setProperty('--toast-w', (beside ? x1 - x0 : innerWidth) + 'px');
+    }
+
+    // ---------- หน้าเริ่มเกม ----------
+    // saved: มีเกมที่โหลดไว้ให้เล่นต่อ
+    showTitle(saved) {
+      this.titled = true;
+      this.saved = saved;
+      this.shade(true);
+      const go = $('title').querySelector('[data-act="title-continue"]');
+      go.hidden = !saved;
+      if (saved) go.querySelector('small').textContent = `วันที่ ${this.sim.day} · ${yen(this.sim.cash)}`;
+      this.art();
+    }
+    hideTitle() {
+      if (!this.titled) return;
+      this.titled = false;
+      Ryokan.orient.lock(); // เข้าเกมจากการกดของผู้เล่น จึงขอเต็มจอและล็อกแนวนอนได้
+      this.closePanel(true);
+      this.shade(false);
+    }
+    get SHADED() { return ['topbar', 'event', 'floors', 'nav']; } // ส่วนของเกมที่ปิดไว้ขณะอยู่หน้าเริ่มเกม
+    shade(on) {
+      $('title').hidden = !on;
+      document.body.classList.toggle('titled', on);
+      for (const id of this.SHADED) $(id).inert = on || Ryokan.orient.turned;
+    }
+    // ใส่ภาพที่มี ไฟล์ที่ไม่มีเหลือพื้นสีและชื่อเกมไว้ตามเดิม
+    async art() {
+      const T = C.ASSETS.title, name = $('title-name');
+      exists(T.logo).then((ok) => {
+        if (!ok) return;
+        const old = name.querySelector('img'), logo = old || new Image();
+        logo.alt = '';
+        logo.src = T.logo;
+        if (!old) name.prepend(logo);
+        name.classList.add('has-logo');
+      });
+      $('title').style.backgroundImage = await exists(T.background) ? `url("${T.background}")` : '';
+    }
+
+    // ---------- เสียงของการกด ----------
+    // หนึ่งการกดมีเสียงเดียว act() เล่น ui-click ให้เมื่อไม่มีเสียงอื่น
+    play(id) { if (!id) return; this.sounded = true; sound.play(id); }
+    // ข้อความตอบการกดของผู้เล่น
+    notify(text, kind = '', id = AU.fallbackByKind.ui[kind]) { this.toast(text, kind); this.play(id); }
+
+    // ---------- สอนเล่น ----------
+    startGuide(done) { this.guideDone = done; this.showGuide(0); }
+    showGuide(i) {
+      const [title, text, target] = GUIDE[i], last = i === GUIDE.length - 1;
+      this.guide = i;
+      $('guide').hidden = false;
+      document.body.classList.add('guiding');
+      $('guide-step').textContent = `${i + 1} / ${GUIDE.length}`;
+      $('guide-title').textContent = title;
+      $('guide-text').textContent = text();
+      $('guide').querySelector('[data-act="guide-skip"]').hidden = last;
+      $('guide').querySelector('[data-act="guide-next"]').textContent = last ? 'เริ่มเล่น' : 'ถัดไป';
+      for (const el of document.querySelectorAll('.spot')) el.classList.remove('spot');
+      if (target) for (const el of document.querySelectorAll(target)) el.classList.add('spot');
+      $('guide').querySelector('[data-act="guide-next"]').focus();
+    }
+    endGuide() {
+      if (this.guide === null) return;
+      this.guide = null;
+      $('guide').hidden = true;
+      document.body.classList.remove('guiding');
+      for (const el of document.querySelectorAll('.spot')) el.classList.remove('spot');
+      if (this.guideDone) this.guideDone();
     }
 
     // ---------- ข้อความแจ้งและกล่องยืนยัน ----------
@@ -167,14 +323,18 @@
       box.className = 'show ' + next.kind;
       setTimeout(() => this.nextToast(), MN.common.toastRealSeconds * 1000);
     }
-    ask(text, label, onYes) {
+    // กล่องบอกให้ทราบ มีปุ่มเดียว
+    tell(text) { this.ask(text, 'รับทราบ', () => {}, true); }
+    ask(text, label, onYes, single = false) {
+      this.play('dialog-ask');
       this.asking = true;
       this.onYes = onYes;
       this.focusBack = document.activeElement;
       $('dialog-text').textContent = text;
       $('dialog-yes').textContent = label;
       $('dialog').hidden = false;
-      $('dialog').querySelector('[data-act="dialog-no"]').focus();
+      $('dialog').querySelector('[data-act="dialog-no"]').hidden = single;
+      $('dialog').querySelector(`[data-act="dialog-${single ? 'yes' : 'no'}"]`).focus();
     }
     answer(yes) {
       if (!this.asking) return;
@@ -191,8 +351,8 @@
       else this.ask(`${text} ${yen(cost)}\nจะเหลือเงิน ${yen(left)} น้อยกว่าค่าใช้จ่ายประจำหนึ่งวัน (${yen(fixed)})`, label, fn);
     }
     // แสดงเหตุผลเมื่อคำสั่งไม่สำเร็จ
-    report(error, done) {
-      if (error) this.toast(error, 'bad'); else if (done) this.toast(done, 'good');
+    report(error, done, id) {
+      if (error) this.notify(error, 'bad'); else if (done) this.notify(done, 'good', id);
       this.refresh();
       return !error;
     }
@@ -221,18 +381,37 @@
     resetView() { this.rows = null; this.edit = null; }
 
     // ---------- แผง ----------
-    openPanel(kind, ref) {
+    // back: เมนูที่กดเข้ามา ใช้ทำปุ่มกลับในหน้ารายละเอียด
+    openPanel(kind, ref, back, quiet) {
+      if (!quiet) this.play(this.open ? 'ui-click' : 'panel-open');
       this.resetView();
-      this.open = { kind, ref };
+      this.open = { kind, ref, back };
       this.refresh();
-      this.actions.layout();
     }
-    closePanel() {
+    closePanel(quiet) {
       if (!this.open) return;
+      if (!quiet) this.play('panel-close');
+      this.forget();
       this.resetView();
       this.open = null;
       this.refresh();
-      this.actions.layout();
+    }
+    // ปิดแผงแล้วเริ่มใหม่: กลับขนาดปกติและเลื่อนอยู่บนสุด
+    forget() { this.scrolls = {}; this.stretch(false); }
+    stretch(on) { this.tall = on; document.body.classList.toggle('tall-panel', on); }
+    grow(on) { this.stretch(on); this.refresh(); }
+    // สร้างทุกหน้าจากเซฟที่จะเปิด ถ้าข้อมูลขาดจะโยนข้อผิดพลาดก่อนแทนเกมจริง
+    tryAll(sim) {
+      const { game, tabs, rows } = this, old = game.sim;
+      try {
+        game.sim = sim;
+        sim.alerts();
+        for (const m of MN.menus) for (const t of m.tabs) { this.tabs = { ...tabs, [m.id]: t.id }; this[m.id](); }
+        for (const x of [...sim.staff, ...sim.guests]) this.animal(x);
+        for (const p of sim.building.pieces()) this.room(p);
+        this.build();
+        this.event();
+      } finally { game.sim = old; this.tabs = tabs; this.rows = rows; }
     }
     inspect(found) {
       if (!found) this.closePanel();
@@ -269,13 +448,18 @@
       set('date', `วันที่ ${s.day}`);
       set('season-name', ` · ฤดู${s.season.nameTh}`);
       set('time', clock(s.minutes));
+      $('season').title = `ฤดู${s.season.nameTh}`; // จอแคบซ่อนชื่อฤดู
+      const on = !sound.settings.muted;
+      $('mute').setAttribute('aria-pressed', on);
+      $('mute').title = on ? 'เสียงเปิดอยู่ กดเพื่อปิด' : 'ปิดเสียงอยู่ กดเพื่อเปิด';
       const season = Ryokan.icon(s.season.id);
       if ($('season').getAttribute('src') !== season) $('season').src = season;
       const beds = s.beds().length, used = new Set(s.guests.filter((g) => g.bed).map((g) => g.bed)).size;
       set('summary', `ห้องพัก ${used}/${beds} · แขก ${s.guests.filter((g) => g.st !== 'leave').length} ตัว`);
       for (const b of document.querySelectorAll('#speeds button')) b.setAttribute('aria-pressed', +b.dataset.id === this.game.speed);
+      this.eventChip(set);
       const alerts = s.alerts();
-      for (const b of document.querySelectorAll('#nav button')) {
+      for (const b of document.querySelectorAll('#nav button, #event, #controls [data-act="panel"]')) {
         b.setAttribute('aria-pressed', !!this.open && this.open.kind === b.dataset.id);
         const badge = b.querySelector('.badge');
         if (!badge) continue;
@@ -292,11 +476,13 @@
       if (o && o.kind === 'animal' && !this.sim.staff.includes(o.ref) && !this.sim.guests.includes(o.ref)) this.open = null;
       if (!this.open) {
         this.html = '';
-        if (!box.hidden) { box.hidden = true; box.innerHTML = ''; this.actions.layout(); }
+        if (!box.hidden) { this.forget(); box.hidden = true; box.innerHTML = ''; this.place(); }
         return;
       }
       const focus = document.activeElement;
-      if (!box.hidden && (this.holding || (focus && focus.tagName === 'SELECT' && box.contains(focus)))) return; // อย่าเปลี่ยนใต้นิ้วผู้เล่น
+      // อย่าเปลี่ยนใต้นิ้วผู้เล่นหรือระหว่างที่รายการของ select เปิดอยู่ (เบราว์เซอร์ที่บอกไม่ได้ว่าเปิดอยู่ใช้โฟกัสแทน)
+      const choosing = focus && focus.tagName === 'SELECT' && box.contains(focus) && (!OPENS || focus.matches(':open'));
+      if (!box.hidden && (this.holding || choosing)) return;
       const { title, sub, tabs, body } = this[o.kind](o.ref);
       const alert = alerts.find((a) => a.menu === o.kind), tab = this.tabs[o.kind];
       const close = `<button data-act="close" data-id="" aria-label="ปิดแผง" title="ปิด">${img('close')}</button>`;
@@ -304,10 +490,13 @@
       const tabRow = tabs ? `<div class="tabs">${tabs.map(([id, label]) => btn('tab', id, label, { pressed: id === tab })).join('')}</div>` : '';
       // มือถือ: แถบเตือนเลื่อนไปกับรายการ จอเตี้ยให้แท็บอยู่แทนชื่อแผงด้วย (ปุ่มเมนูล่างบอกอยู่แล้วว่าเปิดเมนูไหน)
       const low = SHORT.matches && tabs, small = SHORT.matches || NARROW.matches;
-      const html = `<header>${low ? tabRow : `<h2>${title}</h2>`}${close}</header>${small ? '' : info}${low ? '' : tabRow}<div class="body">${small ? info : ''}${body}</div>`;
+      const back = o.back ? btn('panel', o.back, '‹ กลับ', { cls: 'back' }) : '', size = btn('grow', '', '', { icon: this.tall ? 'down' : 'up', cls: 'grow', title: this.tall ? 'ย่อแผง' : 'ขยายแผง' });
+      const html = `<header>${back}${low ? tabRow : `<h2>${title}</h2>`}${size}${close}</header>${small ? '' : info}${low ? '' : tabRow}<div class="body">${small ? info : ''}${body}</div>`;
       const page = o.kind + (tab || '') + (o.ref ? o.ref.id : '') + JSON.stringify(this.views[o.kind + '.' + tab] || '');
       if (html === this.html && page === this.page) return;
-      const old = box.querySelector('.body'), scroll = old && page === this.page ? old.scrollTop : 0;
+      const old = box.querySelector('.body');
+      if (old) this.scrolls[this.page] = old.scrollTop;
+      const scroll = this.scrolls[page] || 0;
       const key = focus && box.contains(focus) && focus.dataset.act ? `[data-act="${focus.dataset.act}"][data-id="${focus.dataset.id}"]${focus.dataset.value ? `[data-value="${focus.dataset.value}"]` : ''}` : null;
       this.html = html;
       this.page = page;
@@ -315,8 +504,9 @@
       box.hidden = false;
       box.setAttribute('aria-label', title);
       box.querySelector('.body').scrollTop = scroll;
-      const back = key && box.querySelector(key);
-      if (back) back.focus({ preventScroll: true });
+      const again = key && box.querySelector(key);
+      if (again) again.focus({ preventScroll: true });
+      this.place();
     }
 
     // ---------- ก่อสร้าง ----------
@@ -458,7 +648,7 @@
       return this.list('guests.staying', here, (g) => {
         const b = band(MN.guests.bands.patience, g.patience);
         return item(img(b.icon), `<div class="line"><b>${ANIMAL[g.species].nameTh} · ${SEG[g.seg].nameTh}</b><small>${g.bed ? 'ห้อง ' + s.roomNumber(g.bed) : 'ไปกลับ'}</small></div>
-          <small>${s.needText(g)}</small><div class="meters">${meter('ความอดทน', g.patience, b.tone)}<small>บิล ${yen(this.guestBill(g))}</small></div><div class="row">${btn('animal', g.id, 'ดูข้อมูล')}${btn('locate', g.id, 'ไปที่ตัว')}</div>`);
+          ${this.special(g)}<small>${s.needText(g)}</small><div class="meters">${meter('ความอดทน', g.patience, b.tone)}<small>บิล ${yen(this.guestBill(g))}</small></div><div class="row">${btn('animal', g.id, 'ดูข้อมูล')}${btn('locate', g.id, 'ไปที่ตัว')}</div>`);
       }, MN.menus[2].tabs[0].emptyTh.replace('{dayArrivalStart}', clock(E.time.hours.dayArrival[0] * 60)));
     }
     reviewList() {
@@ -485,6 +675,35 @@
           `<br><small>แขก ${h.guests} ตัว${h.turned ? ` · ห้องเต็ม ${h.turned} ตัว` : ''}${h.sat === null ? '' : ` · พอใจ ${h.sat}%`} · ชื่อเสียง ${h.rep.toFixed(1)}</small>` + rows(h.income, 1) + rows(h.expense, -1) + line('เงินคงเหลือ', yen(h.cash)))).join('');
     }
 
+    // ---------- เหตุการณ์และเป้าหมายชื่อเสียง ----------
+    // ปุ่มใต้แถบบน: เหตุการณ์ตอนนี้ ถ้าไม่มีบอกเป้าหมายถัดไป
+    eventChip(set) {
+      const { events: V } = this.sim, v = V.view(), goal = V.nextGoal(), asks = !!v && !!v.options.length, box = $('event');
+      box.hidden = !v && !goal && !V.log.length;
+      if (box.hidden) return;
+      box.classList.toggle('ask', asks);
+      set('event-name', v ? v.nameTh : goal ? `เป้าหมายชื่อเสียง ${goal.reputation}` : 'เหตุการณ์');
+      set('event-when', asks ? `เลือกก่อน ${v.answerBy}` : v ? v.when : goal ? `อีก ${goal.left} คะแนน` : 'ดูย้อนหลัง');
+      const icon = Ryokan.icon(v ? EVENT_ICON[v.kind] : 'reputation'), im = box.querySelector('img');
+      if (im.getAttribute('src') !== icon) im.src = icon;
+    }
+    event() {
+      const s = this.sim, v = s.events.view(), goal = s.events.nextGoal(), past = s.events.history();
+      const option = (o) => `<div class="choice">${btn('event-answer', o.id, o.labelTh, { off: !!o.error })}<small>${o.note}${o.default ? ' · ใช้ข้อนี้ถ้าไม่เลือก' : ''}${o.error ? `<br><span class="bad">${o.error}</span>` : ''}</small></div>`;
+      const card = (v) => {
+        const [result, tone] = RESULT[v.result] || [];
+        return item(img(EVENT_ICON[v.kind]), `<div class="line"><b>${v.nameTh}</b><small>${v.when}</small></div>${esc(v.text)}${v.effects.map((x) => `<br><small>${x}</small>`).join('')}
+          ${v.options.length ? `<div class="choices"><b>เลือกก่อน ${v.answerBy}</b>${v.options.map(option).join('')}</div>` : ''}${v.answerTh ? line('เลือกแล้ว', v.answerTh) : ''}${result ? line('ผล', result, tone) : ''}`, v.options.length ? 'ask' : '');
+      };
+      return {
+        title: 'เหตุการณ์', sub: `ชื่อเสียง ${s.rep.toFixed(1)}/${E.reputation.max} ${s.tier.nameTh}`,
+        body: `<h3>ตอนนี้</h3>${v ? card(v) : empty('ยังไม่มีเหตุการณ์')}
+          <h3>เป้าหมายถัดไป</h3>${goal ? item(img('reputation'), `<b>${goal.text}</b>${meter('ชื่อเสียง', Math.min(100, s.rep / goal.reputation * 100), 'good', `${s.rep.toFixed(1)}/${goal.reputation}`)}${line('รางวัลเมื่อถึง', yen(goal.rewardCash), 'good')}`) : empty('ถึงเป้าหมายครบแล้ว')}
+          ${past.length ? `<h3>ที่ผ่านมา</h3>${past.map((x) => `<div class="item"><div><div class="line"><b>${x.nameTh}</b><small>วันที่ ${x.day}</small></div><small class="${x.tone}">${x.text}</small></div></div>`).join('')}` : ''}`,
+      };
+    }
+    special(g) { return this.sim.events.isGuest(g) ? '<span class="tag">แขกของเหตุการณ์</span>' : ''; }
+
     // ---------- รายละเอียด ----------
     room(p) {
       const s = this.sim, detach = s.detachError(p), rm = s.removeQuote(p);
@@ -508,7 +727,7 @@
         const b = band(MN.guests.bands.patience, x.patience), plan = [...Object.keys(x.meals).filter((m) => x.meals[m]).map((m) => 'มื้อ' + MEALS[m]), ...(x.baths > 0 ? [`ออนเซ็น ${x.baths} รอบ`] : []), ...x.acts.map((t) => ROOM[t].nameTh)];
         return {
           title: a.nameTh, sub: SEG[x.seg].nameTh,
-          body: item(portrait(x), `<b>${s.needText(x)}</b>${line('ห้อง', x.bed ? s.roomNumber(x.bed) : 'ไปกลับ')}${line('กลับ', x.bed ? 'วันที่ ' + x.out : 'วันนี้')}${line('บิลตอนนี้', yen(this.guestBill(x)))}${meter('ความอดทน', x.patience, b.tone)}`)
+          body: item(portrait(x), `${this.special(x)}<b>${s.needText(x)}</b>${line('ห้อง', x.bed ? s.roomNumber(x.bed) : 'ไปกลับ')}${line('กลับ', x.bed ? 'วันที่ ' + x.out : 'วันนี้')}${line('บิลตอนนี้', yen(this.guestBill(x)))}${meter('ความอดทน', x.patience, b.tone)}`)
             + `<div class="item"><div>${line('ยังอยากทำ', '')}<small>${plan.join(' · ') || 'ไม่มีแล้ว'}</small>${line('ชอบ', '')}<small>${a.guest.primaryLike.labelTh} · ${a.guest.secondaryLike.labelTh}</small></div></div><div class="row">${btn('locate', x.id, 'ไปที่ตัว')}</div>`,
         };
       }
@@ -523,27 +742,56 @@
     }
 
     settings() {
-      const now = this.sim.season.id;
+      const now = this.sim.season.id, V = AU.volume, set = sound.settings;
+      // ค่าเริ่มต้นบางค่าอยู่กึ่งกลางขั้น (35%) แถบจึงเลื่อนทีละครึ่งขั้น
+      const slide = (k) => `<label class="slide"><span>${V.labelsTh[k]}</span><b>${percent(set[k])}</b><input type="range" min="0" max="1" step="${V.step / 2}" value="${set[k]}" data-act="volume" data-id="${k}"></label>`;
       return {
-        title: 'ตั้งค่า', sub: 'เกมบันทึกเองทุก ' + E.save.autosaveRealSeconds + ' วินาทีและตอนปิดบัญชี',
-        body: `<div class="row">${btn('save', '', 'บันทึกตอนนี้', { icon: 'confirm' })}${btn('restart', '', 'เริ่มเกมใหม่', { icon: 'cancel', cls: 'danger' })}</div>
-          <h3>มุมมอง</h3><div class="row">${btn('zoom', '1.25', 'ซูมเข้า')}${btn('zoom', '0.8', 'ซูมออก')}${btn('fit', '', 'ดูทั้งอาคาร')}</div>
+        title: 'ตั้งค่า',
+        body: `<h3>เสียง</h3><div class="item"><div>${btn('mute', '', V.labelsTh.muted, { pressed: set.muted })}${['master', 'music', 'ambience', 'sfx'].map(slide).join('')}${sound.ready ? '' : '<small>เกมยังไม่มีไฟล์เสียง ค่าที่ตั้งไว้จะใช้เมื่อเพิ่มเสียงแล้ว</small>'}</div></div>
+          ${this.titled ? `<h3>ไฟล์เซฟสำรอง</h3><div class="row">${btn('import', '', 'เปิดจากไฟล์เซฟ')}</div>` : `<h3>มุมมอง</h3><div class="row">${btn('zoom', '1.25', 'ซูมเข้า')}${btn('zoom', '0.8', 'ซูมออก')}${btn('fit', '', 'ดูทั้งอาคาร')}</div>
           <h3>ฤดูกาล (ฤดูละ ${E.time.daysPerSeason} วัน)</h3><div class="seasons">${E.seasons.map((x) => `<div${x.id === now ? ' class="now"' : ''}>${img(x.id)}${x.nameTh}</div>`).join('')}</div>
-          <h3>เวลาเปิด</h3><div class="item"><div>${line('ออนเซ็น', hours(E.time.hours.onsen))}${line('มื้อเช้า', hours(E.time.hours.breakfast))}${line('มื้อกลางวัน', hours(E.time.hours.lunch))}${line('มื้อเย็น', hours(E.time.hours.dinner))}${line('แขกค้างคืนมาถึง', hours(E.time.hours.overnightArrival))}</div></div>
-          <h3>ปุ่มลัด</h3><div class="item"><div>${line('หยุด / เล่น', 'Space')}${line('ความเร็ว', '1, 2')}${line('ยืนยันการรื้อ', 'Enter')}${line('ยกเลิก / ปิดแผง', 'Esc หรือคลิกขวา')}</div></div>`,
+          <h3>เวลาเปิด</h3><div class="item"><div>${line('ออนเซ็น', hours(E.time.hours.onsen))}${line('มื้อเช้า', hours(E.time.hours.breakfast))}${line('มื้อกลางวัน', hours(E.time.hours.lunch))}${line('มื้อเย็น', hours(E.time.hours.dinner))}${line('แขกค้างคืนมาถึง', hours(E.time.hours.overnightArrival))}</div></div>`}
+          ${this.shortcuts()}`,
       };
+    }
+    shortcuts() { return `<h3>ปุ่มลัด</h3><div class="item"><div>${line('หยุด / เล่น', 'Space')}${line('ความเร็ว', '1, 2')}${line('ยืนยันการรื้อ', 'Enter')}${line('ยกเลิก / ปิดแผง', 'Esc หรือคลิกขวา')}</div></div>`; }
+
+    // ---------- เมนูเกม ----------
+    system() {
+      return {
+        title: 'เมนู', sub: 'เกมบันทึกเองทุก ' + E.save.autosaveRealSeconds + ' วินาทีและตอนปิดบัญชี',
+        body: `<div class="row">${btn('save', '', 'บันทึกตอนนี้', { icon: 'confirm' })}${btn('guide-open', '', 'วิธีเล่น')}${btn('to-title', '', 'บันทึกแล้วกลับหน้าแรก')}</div>
+          <h3>ไฟล์เซฟสำรอง</h3><div class="row">${btn('export', '', 'ส่งออกไฟล์เซฟ')}${btn('import', '', 'เปิดจากไฟล์เซฟ')}</div>
+          <h3>เริ่มต้นใหม่</h3><div class="row">${btn('restart', '', 'เริ่มเกมใหม่', { icon: 'cancel', cls: 'danger' })}</div>`,
+      };
+    }
+    // วิธีเล่นแบบอ่านจากหน้าเริ่มเกม ใช้ข้อความเดียวกับสอนเล่น
+    howto() {
+      return { title: 'วิธีเล่น', body: GUIDE.map(([title, text]) => `<div class="item"><div><b>${title}</b><br>${text()}</div></div>`).join('') + (TOUCH.matches ? '' : this.shortcuts()) };
     }
 
     // ---------- คำสั่งจากปุ่ม ----------
     act(name, id, value) {
       const s = this.sim, A = this.actions, wage = E.staff.tempHelper.wagePerDay;
       const p = this.worker(id);
+      const back = () => this.open && (tabbed(this.open.kind) ? this.open.kind : this.open.back);
       const run = {
         speed: () => A.setSpeed(+id),
         floor: () => A.floor(+id),
         zoom: () => A.zoom(+id),
         fit: () => A.fit(),
         save: () => A.save(true),
+        mute: () => { sound.set('muted', !sound.settings.muted); this.refresh(); },
+        export: () => A.exportSave(),
+        import: () => $('import-file').click(),
+        'guide-open': () => A.guide(),
+        'guide-next': () => { if (this.guide + 1 < GUIDE.length) this.showGuide(this.guide + 1); else this.endGuide(); },
+        'guide-skip': () => this.endGuide(),
+        grow: () => this.grow(!this.tall),
+        'title-new': () => { if (this.saved) run.restart(); else A.restart(); },
+        'title-continue': () => A.resume(),
+        'title-panel': () => run.panel(),
+        'to-title': () => A.toTitle(),
         restart: () => this.ask('เริ่มเกมใหม่?\nความคืบหน้าทั้งหมดจะถูกแทนที่', 'เริ่มใหม่', () => A.restart()),
         close: () => { if (this.game.tool) A.setTool(null); this.closePanel(); },
         panel: () => {
@@ -571,7 +819,7 @@
         },
         'order-rush': () => {
           const { x } = this.edit, text = `${ING[id].nameTh} ${x} หน่วย`, cost = s.itemCost(id, x, true);
-          this.ask(`สั่งด่วน ${text} ${yen(cost)}?\nของมาทันที แพงกว่าสั่งปกติ ${yen(cost - s.itemCost(id, x))}\nจะเหลือเงิน ${yen(s.cash - cost)}`, 'สั่งด่วน', () => { if (this.report(s.orderItem(id, x, true), `${text}มาถึงแล้ว`)) this.edit = null; });
+          this.ask(`สั่งด่วน ${text} ${yen(cost)}?\nของมาทันที แพงกว่าสั่งปกติ ${yen(cost - s.itemCost(id, x))}\nจะเหลือเงิน ${yen(s.cash - cost)}`, 'สั่งด่วน', () => { if (this.report(s.orderItem(id, x, true), `${text}มาถึงแล้ว`, 'purchase')) this.edit = null; });
         },
         'auto-item': () => { s.toggleAutoOrder(id); this.refresh(); },
         rush: () => { const g = s.guests.find((x) => x.id === +id); this.report(s.rush(g), 'เลื่อนไปต้นคิวแล้ว'); },
@@ -589,14 +837,14 @@
         demolish: () => {
           const x = this.piece(id), q = s.removeQuote(x);
           if (q.error) { this.report(q.error); return; }
-          this.ask(`รื้อ${x.type === 'stairs' ? 'บันได' : ROOM[x.type].nameTh} ชั้น ${x.r + 1}?\nได้เงินคืน ${yen(q.refund)}`, 'รื้อ', () => { if (this.report(s.demolish(x).error, 'รื้อแล้ว')) this.game.camera.setFloors(this.game.building.floors); });
+          this.ask(`รื้อ${x.type === 'stairs' ? 'บันได' : ROOM[x.type].nameTh} ชั้น ${x.r + 1}?\nได้เงินคืน ${yen(q.refund)}`, 'รื้อ', () => { if (this.report(s.demolish(x).error, 'รื้อแล้ว', 'demolish')) this.game.camera.setFloors(this.game.building.floors); });
         },
-        repair: () => { const x = this.piece(id), cost = s.repairCost(x); if (s.cash < cost) this.report('เงินไม่พอค่าซ่อม'); else this.pay(cost, 'ค่าซ่อม', 'ซ่อม', () => { s.outsource(x); this.report(null, 'ซ่อมแล้ว'); }); },
-        temp: () => { const x = this.piece(id); this.pay(wage, 'ค่าคนช่วยจ่ายตอนปิดบัญชี', 'เรียก', () => this.report(s.callTemp(x), 'คนช่วยมาแล้ว')); },
+        repair: () => { const x = this.piece(id), cost = s.repairCost(x); if (s.cash < cost) this.report('เงินไม่พอค่าซ่อม'); else this.pay(cost, 'ค่าซ่อม', 'ซ่อม', () => { s.outsource(x); this.report(null, 'ซ่อมแล้ว', 'purchase'); }); },
+        temp: () => { const x = this.piece(id); this.pay(wage, 'ค่าคนช่วยจ่ายตอนปิดบัญชี', 'เรียก', () => this.report(s.callTemp(x), 'คนช่วยมาแล้ว', 'hire')); },
         'auto-temp': () => { s.autoTemp = !s.autoTemp; this.refresh(); },
-        animal: () => { const x = p || s.guests.find((g) => g.id === +id); if (x) this.openPanel('animal', x); },
-        locate: () => { const x = s.guests.find((g) => g.id === +id); if (x) A.locate(x); },
-        hire: () => { const x = s.candidates.find((c) => c.id === +id); if (x) this.pay(s.hireFee(x), 'ค่าแรกเข้า', 'จ้าง', () => { if (this.report(s.hire(x.id), `${x.name}เข้าทีมแล้ว`)) this.openPanel('animal', x); }); },
+        animal: () => { const x = p || s.guests.find((g) => g.id === +id); if (x) this.openPanel('animal', x, back()); },
+        locate: () => { const x = s.guests.find((g) => g.id === +id); if (x) { if (this.tall) this.grow(false); A.locate(x); } },
+        hire: () => { const x = s.candidates.find((c) => c.id === +id); if (x) this.pay(s.hireFee(x), 'ค่าแรกเข้า', 'จ้าง', () => { if (this.report(s.hire(x.id), `${x.name}เข้าทีมแล้ว`, 'hire')) this.openPanel('animal', x, back(), true); }); },
         rest: () => { const go = () => this.report(s.restNow(p), `${p.name}ไปพักแล้ว`); if (s.needed(p)) this.ask(`ให้${p.name}พัก?\nห้องจะปิดชั่วคราวจนกว่าจะหายเหนื่อย`, 'ให้พัก', go); else go(); },
         'give-leave': () => { const go = () => { s.giveLeave(p, false); this.report(null, `${p.name}จะลาวันที่ ${p.asked}`); }; if (s.needed(p)) this.ask(`ให้${p.name}ลาพรุ่งนี้?\nห้องจะไม่มีคนพอเปิด เว้นแต่เรียกคนช่วย`, 'ให้ลา', go); else go(); },
         'leave-yes': () => { s.answerLeave(p, true); this.report(null, `อนุญาตให้${p.name}ลาแล้ว`); },
@@ -607,12 +855,23 @@
           const d = DISH[id], last = s.menu.includes(id) && d.meals.find((m) => !s.menu.some((o) => o !== id && DISH[o].meals.includes(m)));
           if (last) this.ask(`หยุดขาย${d.nameTh}?\nมื้อ${MEALS[last]}จะไม่มีเมนูเหลือ`, 'หยุดขาย', () => this.report(s.toggleDish(id))); else this.report(s.toggleDish(id));
         },
+        'event-answer': () => {
+          const v = s.events.view(), cost = v ? -(EV.events.find((e) => e.id === v.id).choices.options.find((o) => o.id === id).cash || 0) : 0;
+          const go = () => { if (this.report(s.events.answer(id))) this.sounded = true; }; // เกมแจ้งผลพร้อมเสียงเอง
+          if (cost > 0) this.pay(cost, 'ค่าใช้จ่าย', 'เลือกข้อนี้', go); else go();
+        },
         good: () => { s.toggleGood(id); this.refresh(); },
         'auto-order': () => { s.autoOrder = !s.autoOrder; this.refresh(); },
-        emergency: () => { const cost = s.orderCost(s.shortage(), E.food.emergencyPriceMultiplier); this.ask(`สั่งวัตถุดิบด่วน ${yen(cost)}?\nของมาทันที`, 'สั่งด่วน', () => this.report(s.emergencyOrder(), 'วัตถุดิบมาถึงแล้ว')); },
+        emergency: () => { const cost = s.orderCost(s.shortage(), E.food.emergencyPriceMultiplier); this.ask(`สั่งวัตถุดิบด่วน ${yen(cost)}?\nของมาทันที`, 'สั่งด่วน', () => this.report(s.emergencyOrder(), 'วัตถุดิบมาถึงแล้ว', 'purchase')); },
         price: () => { const M = E.pricing.playerMultiplier; s.prices[id] = Math.round(Math.max(M.min, Math.min(M.max, s.prices[id] + +value)) * 100) / 100; this.refresh(); },
-      }[name];
-      if (run && !(this.asking && !name.startsWith('dialog'))) run();
+      };
+      // กล่องที่เปิดอยู่รับเฉพาะปุ่มของตัวเอง ปุ่มเสียงบนจอใช้ได้เสมอ
+      const free = name === 'mute' || (this.asking ? name.startsWith('dialog') : this.guide !== null ? name.startsWith('guide') : !this.titled || name.startsWith('title') || ['close', 'grow', 'import'].includes(name));
+      if (!free && this.guide !== null) $('guide').querySelector('[data-act="guide-next"]').focus(); // คืนโฟกัสให้ปุ่มถัดไป
+      if (!run[name] || !free) return;
+      this.sounded = false;
+      run[name]();
+      if (!this.sounded) this.play('ui-click');
     }
   }
   // ชื่อแผงใน HTML -> ฟังก์ชันที่สร้างเนื้อหา

@@ -11,25 +11,42 @@
 <body>
 <canvas id="game" aria-label="ภาพตัดขวางของเรียวกัง"></canvas>
 
-<header id="topbar" class="panel">
-  <strong id="brand">เรียวกังสัตว์</strong>
+<header id="topbar">
+  <div id="status" class="panel" role="group" aria-label="สถานะ">
   <div class="stat"><img alt="" src="assets/ui/icons/money.png"><div><small>เงิน</small><b id="cash">¥0</b></div></div>
   <div class="stat"><img alt="" src="assets/ui/icons/satisfaction.png"><div><small>ความพึงพอใจ</small><b id="satisfaction">–</b></div></div>
   <div class="stat"><img alt="" src="assets/ui/icons/reputation.png"><div><small>ชื่อเสียง</small><b id="reputation">0</b></div></div>
   <div class="stat" id="clock"><img id="season" alt="" src="assets/ui/icons/spring.png"><div><small><span id="date">วันที่ 1</span><span id="season-name"></span></small><b id="time">08:00</b></div></div>
+  </div>
+  <div id="controls" class="panel" role="group" aria-label="ปุ่มควบคุม">
   <div id="speeds" role="group" aria-label="ความเร็วเกม">
     <button data-act="speed" data-id="0" aria-label="หยุด" title="หยุด (Space)"><img alt="" src="assets/ui/icons/pause.png"></button>
     <button data-act="speed" data-id="1" aria-label="เล่นความเร็วปกติ" title="เล่น (1)"><img alt="" src="assets/ui/icons/play.png"><span>1×</span></button>
     <button data-act="speed" data-id="2" aria-label="เร่งสองเท่า" title="เร่ง (2)"><img alt="" src="assets/ui/icons/fast.png"><span>2×</span></button>
   </div>
+  <button id="open-menu" data-act="panel" data-id="system">เมนู</button>
+  <button id="mute" data-act="mute" data-id="" aria-pressed="true">เสียง</button>
   <button id="open-settings" data-act="panel" data-id="settings" aria-label="ตั้งค่า" title="ตั้งค่า"><img alt="" src="assets/ui/icons/settings.png"></button>
+  </div>
 </header>
 
+<button id="event" class="panel" data-act="panel" data-id="event" hidden><img alt="" src="assets/ui/icons/reputation.png"><span><b id="event-name"></b><small id="event-when"></small></span></button>
 <div id="summary" class="panel"></div>
 <div id="floors" role="group" aria-label="เลื่อนดูชั้น">
   <button class="panel" data-act="floor" data-id="1" aria-label="ดูชั้นบน" title="ดูชั้นบน"><img alt="" src="assets/ui/icons/up.png"></button>
   <button class="panel" data-act="floor" data-id="-1" aria-label="ดูชั้นล่าง" title="ดูชั้นล่าง"><img alt="" src="assets/ui/icons/down.png"></button>
 </div>
+
+<!-- หน้าเริ่มเกม ภาพพื้นหลังและโลโก้ตั้งที่ ASSETS.title ใน js/config.js -->
+<main id="title" hidden>
+  <h1 id="title-name"><span>เรียวกังสัตว์</span></h1>
+  <div id="title-menu">
+    <button class="go" data-act="title-continue"><span>เล่นต่อ</span><small></small></button>
+    <button data-act="title-new">เกมใหม่</button>
+    <button data-act="title-panel" data-id="settings">ตั้งค่า</button>
+    <button data-act="title-panel" data-id="howto">วิธีเล่น</button>
+  </div>
+</main>
 
 <aside id="panel" class="panel" hidden></aside>
 
@@ -50,18 +67,36 @@
   <p id="dialog-text"></p>
   <div class="row"><button data-act="dialog-no"><img alt="" src="assets/ui/icons/cancel.png">ยกเลิก</button><button class="go" data-act="dialog-yes"><img alt="" src="assets/ui/icons/confirm.png"><span id="dialog-yes">ยืนยัน</span></button></div>
 </div></div>
+<div id="guide" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="guide-title" aria-describedby="guide-text">
+  <small id="guide-step"></small>
+  <h2 id="guide-title"></h2>
+  <p id="guide-text"></p>
+  <div class="row"><button data-act="guide-skip">ข้าม</button><button class="go" data-act="guide-next">ถัดไป</button></div>
+</div></div>
+<input type="file" id="import-file" accept=".json,application/json" hidden>
+<!-- จอสัมผัสที่ตั้งอยู่ (js/orient.js) -->
+<div id="rotate" role="alertdialog" aria-modal="true" aria-labelledby="rotate-text" tabindex="-1" hidden>
+  <div id="rotate-icon" aria-hidden="true"><i></i><b>↻</b></div>
+  <h2 id="rotate-text">กรุณาหมุนเป็นแนวนอน</h2>
+  <p>หมุนแล้วเล่นต่อได้ทันที<br>ถ้าจอไม่หมุน ให้ปิดล็อกการหมุนของเครื่อง</p>
+  <button id="rotate-lock" class="go">หมุนหน้าจอให้เลย</button>
+</div>
 <div id="loading">กำลังเปิดเรียวกัง…</div>
 
 <!-- สคริปต์ธรรมดา (ไม่ใช่ ES module) เพื่อให้เปิดไฟล์นี้ตรง ๆ ได้ -->
 <script src="js/data.js"></script>
 <script src="js/config.js"></script>
+<script src="js/orient.js"></script>
 <script src="js/building.js"></script>
 <script src="js/animal.js"></script>
+<script src="js/events.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/save.js"></script>
 <script src="js/camera.js"></script>
+<script src="js/backdrop.js"></script>
 <script src="js/render.js"></script>
 <script src="js/input.js"></script>
+<script src="js/audio.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>
 </body>
